@@ -179,6 +179,13 @@ h1{font:900 clamp(38px,9vw,104px)/1.02 var(--display);text-transform:uppercase;l
 .meter span.on{background:linear-gradient(180deg,var(--gold-hi),var(--gold));border-color:var(--gold);box-shadow:0 0 8px rgba(200,170,110,.35)}
 
 /* 8. Avec nous */
+.paint{max-width:760px;margin:0 auto;background:#ece9d8;border:2px solid #2c5a8f;box-shadow:0 12px 34px rgba(0,0,0,.55);color:#000}
+.pbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;background:linear-gradient(180deg,#6a9bd8,#3a6ea5 55%,#2c5a8f);color:#fff;font:700 14px/1 "Segoe UI",Tahoma,sans-serif;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.pbar b{display:flex;gap:4px;font-weight:400}.pbar b i{display:grid;place-items:center;width:20px;height:18px;font-style:normal;font-size:12px;background:linear-gradient(180deg,#8fb4ea,#3a6ea5);border:1px solid #fff;border-radius:3px}
+.pcanvas{margin:8px;border:2px inset #888;background:#fff;line-height:0}
+.pcanvas svg{display:block;width:100%;height:auto}
+.pal{display:grid;grid-template-columns:repeat(10,minmax(0,22px));gap:2px;padding:2px 8px 8px}
+.pal i{display:block;aspect-ratio:1;border:1px solid #555}
 .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .step{display:flex;flex-direction:column;gap:8px;padding:12px;background:rgba(1,10,19,.6)}
 .step svg{display:block;width:100%;height:auto;border:1px solid var(--gold-line);background:#07151c}
@@ -414,6 +421,15 @@ h1{font:900 clamp(38px,9vw,104px)/1.02 var(--display);text-transform:uppercase;l
   </div>
 </section>
 
+<!-- 6c. Dessin Paint -->
+<section class="slide" role="group" aria-roledescription="slide">
+  <div class="slide-in">
+    <header class="sh"><p class="label" data-i="p_label"></p><h2 data-i="p_h2"></h2></header>
+    <div class="paint"><div class="pbar"><span data-i="p_title"></span><b aria-hidden="true"><i>–</i><i>▫</i><i>✕</i></b></div><div class="pcanvas"><svg viewBox="0 0 400 240" role="img" data-ia="p_h2"><defs><filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter></defs><rect width="400" height="240" fill="#fff"/><g filter="url(#wob)"><circle cx="366" cy="34" r="17" fill="#fff200" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M389 34 L399 34" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><path d="M382 50 L389 57" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><path d="M366 57 L366 67" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><path d="M350 50 L343 57" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><path d="M343 34 L333 34" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><path d="M350 18 L343 11" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><path d="M366 11 L366 1" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><path d="M382 18 L389 11" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><path d="M0 150 L400 150 L400 240 L0 240 Z" fill="#7ed957" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 172 L400 172 L400 206 L0 206 Z" fill="#e8c07a" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 232 l6 -10 l6 10 M60 228 l5 -9 l5 9 M300 232 l6 -10 l6 10" fill="none" stroke="#1a7a2e" stroke-width="2.5"/><ellipse cx="30" cy="118" rx="22" ry="11" fill="#22b14c" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="112" cy="120" rx="20" ry="10" fill="#22b14c" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 205 V152 H44 V205 Z" fill="#5aa0ff" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 152 L31 130 L48 152 Z" fill="#5aa0ff" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="27" y="168" width="8" height="12" fill="#fff" stroke="#000" stroke-width="2"/><path d="M354 205 V152 H380 V205 Z" fill="#ff6b6b" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M350 152 L367 130 L384 152 Z" fill="#ff6b6b" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="363" y="168" width="8" height="12" fill="#fff" stroke="#000" stroke-width="2"/><path d="M65 93 L61 112 M75 93 L79 112" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 70 L78 70 L76 93 L64 93 Z" fill="#ffc90e" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 74 L51 88" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 74 L89 88" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="70" cy="60" r="10" fill="#ffe0bd" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M59 58 Q70 38 81 58 Z" fill="#8b5a2b" stroke="#000" stroke-width="2" stroke-linejoin="round"/><circle cx="66" cy="59" r="1.6" fill="#000"/><circle cx="74" cy="59" r="1.6" fill="#000"/><path d="M66 64 Q70 68 74 64" fill="none" stroke="#000" stroke-width="2"/><path d="M82 40 L72 54 L98 40 Z" fill="#fff" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="78" y="6" width="130" height="34" rx="12" fill="#fff" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M83 39 H97" stroke="#fff" stroke-width="3.5"/><text x="143" y="29" text-anchor="middle" font-size="15" fill="#000" font-family="'Comic Sans MS','Comic Neue',cursive" font-weight="700" data-i="p_farm"></text><text x="4" y="64" font-size="20" fill="#3f48cc" font-family="'Comic Sans MS','Comic Neue',cursive" font-weight="700" data-i="p_you"></text><path d="M48 70 L58 74" stroke="#3f48cc" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M52 66 L59 75 L48 76" stroke="#3f48cc" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M138 205 V138" stroke="#8b5a2b" stroke-width="4" stroke-linecap="round"/><circle cx="138" cy="132" r="8" fill="#9be7f0" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 148 Q104 164 108 176 M130 148 Q136 164 132 176" fill="none" stroke="#18c4c9" stroke-width="6" stroke-linecap="round"/><path d="M115 181 L111 200 M125 181 L129 200" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 158 L128 158 L126 181 L114 181 Z" fill="#a0e7ee" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 162 L101 176" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 162 L138 170" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="148" r="10" fill="#ffe0bd" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M109 146 Q120 126 131 146 Z" fill="#18c4c9" stroke="#000" stroke-width="2" stroke-linejoin="round"/><circle cx="116" cy="147" r="1.6" fill="#000"/><circle cx="124" cy="147" r="1.6" fill="#000"/><path d="M116 152 Q120 156 124 152" fill="none" stroke="#000" stroke-width="2"/><path d="M167 181 L163 200 M177 181 L181 200" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 158 L180 158 L178 181 L166 181 Z" fill="#b388ff" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 162 L154 176" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M180 162 L208 158" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="172" cy="148" r="10" fill="#ffe0bd" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M161 146 Q172 126 183 146 Z" fill="#8a3ffc" stroke="#000" stroke-width="2" stroke-linejoin="round"/><circle cx="168" cy="147" r="1.6" fill="#000"/><circle cx="176" cy="147" r="1.6" fill="#000"/><path d="M168 152 Q172 156 176 152" fill="none" stroke="#000" stroke-width="2"/><text x="222" y="152" font-size="14" fill="#000" font-family="'Comic Sans MS','Comic Neue',cursive" font-weight="700">pew</text><path d="M240 158 L262 158" stroke="#000" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round" fill="none"/><text x="36" y="150" font-size="22" fill="#ed1c24" font-family="'Comic Sans MS','Comic Neue',cursive" font-weight="700">? ? ?</text><path d="M285 181 L281 200 M295 181 L299 200" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M282 158 L298 158 L296 181 L284 181 Z" fill="#ff6b6b" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M282 162 L271 176" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M298 162 L309 176" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="290" cy="148" r="10" fill="#ffe0bd" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M279 146 Q290 126 301 146 Z" fill="#444" stroke="#000" stroke-width="2" stroke-linejoin="round"/><circle cx="286" cy="147" r="1.6" fill="#000"/><circle cx="294" cy="147" r="1.6" fill="#000"/><path d="M282 140 L288 143 M298 140 L292 143" stroke="#000" stroke-width="2" fill="none"/><path d="M286 154 Q290 150 294 154" fill="none" stroke="#000" stroke-width="2"/><circle cx="290" cy="165" r="31" fill="rgba(80,210,235,.35)" stroke="#1aa3c0" stroke-width="3"/><path d="M270 152 Q274 142 284 139" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><text x="283" y="130" text-anchor="middle" font-size="14" fill="#1a6fa0" font-family="'Comic Sans MS','Comic Neue',cursive" font-weight="700" data-i="p_bubble"></text><path d="M325 181 L321 200 M335 181 L339 200" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M322 158 L338 158 L336 181 L324 181 Z" fill="#ff6b6b" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M322 162 L311 176" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M338 162 L349 176" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="330" cy="148" r="10" fill="#ffe0bd" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M319 146 Q330 126 341 146 Z" fill="#444" stroke="#000" stroke-width="2" stroke-linejoin="round"/><path d="M322 144 l5 5 m0 -5 l-5 5 M333 144 l5 5 m0 -5 l-5 5" stroke="#000" stroke-width="2" fill="none"/><path d="M326 155 Q330 151 334 155" fill="none" stroke="#000" stroke-width="2"/><text x="338" y="116" text-anchor="middle" font-size="20" fill="#ed1c24" font-family="'Comic Sans MS','Comic Neue',cursive" font-weight="700">kill</text><path d="M318 118 l-6 -8 M358 120 l8 -6 M338 98 v-8" stroke="#ed1c24" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M90 100 C150 86 230 92 266 132" fill="none" stroke="#ed1c24" stroke-width="6" stroke-linecap="round"/><path d="M248 134 L268 136 L264 116" fill="none" stroke="#ed1c24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="188" y="80" text-anchor="middle" font-size="21" fill="#ed1c24" font-family="'Comic Sans MS','Comic Neue',cursive" font-weight="700" data-i="p_come"></text></g></svg></div><div class="pal" aria-hidden="true"><i style="background:#000"></i><i style="background:#7f7f7f"></i><i style="background:#880015"></i><i style="background:#ed1c24"></i><i style="background:#ff7f27"></i><i style="background:#fff200"></i><i style="background:#22b14c"></i><i style="background:#00a2e8"></i><i style="background:#3f48cc"></i><i style="background:#a349a4"></i><i style="background:#fff"></i><i style="background:#c3c3c3"></i><i style="background:#b97a57"></i><i style="background:#ffaec9"></i><i style="background:#ffc90e"></i><i style="background:#efe4b0"></i><i style="background:#b5e61d"></i><i style="background:#99d9ea"></i><i style="background:#7092be"></i><i style="background:#c8bfe7"></i></div></div>
+    <p class="legend out" data-i="p_cap"></p>
+  </div>
+</section>
+
 <!-- 7. Simulateur de gank -->
 <section class="slide" role="group" aria-roledescription="slide">
   <div class="slide-in">
@@ -524,6 +540,14 @@ h1{font:900 clamp(38px,9vw,104px)/1.02 var(--display);text-transform:uppercase;l
   /* ---------- Traductions ---------- */
   var T = {
     fr:{
+      p_label:"Dessin Paint",
+      p_h2:"Version pour les très nuls",
+      p_title:"sans titre - Paint",
+      p_you:"TOI",
+      p_come:"VIENS ICI !",
+      p_farm:"je farm…",
+      p_bubble:"bulle",
+      p_cap:"Œuvre originale, dessinée avec le cœur et zéro talent. Si même ça tu ne comprends pas, on ne peut plus rien pour toi.",
       g_label:"Tuto en images",
       g_h2:"Comment gank bot (jungler débutant)",
       g_intro:"4 étapes, des flèches, zéro excuse. Si t'as pas compris après ça, le problème c'est pas la lane.",
@@ -671,6 +695,14 @@ h1{font:900 clamp(38px,9vw,104px)/1.02 var(--display);text-transform:uppercase;l
       }
     },
     en:{
+      p_label:"Paint drawing",
+      p_h2:"Version for the truly clueless",
+      p_title:"untitled - Paint",
+      p_you:"YOU",
+      p_come:"COME HERE!",
+      p_farm:"i'm farming…",
+      p_bubble:"bubble",
+      p_cap:"Original artwork, drawn with heart and zero talent. If you can't get even this, there's nothing more we can do for you.",
       g_label:"Tutorial in pictures",
       g_h2:"How to gank bot (rookie jungler)",
       g_intro:"4 steps, arrows, zero excuses. If you still don't get it after this, the problem isn't the lane.",
@@ -818,6 +850,14 @@ h1{font:900 clamp(38px,9vw,104px)/1.02 var(--display);text-transform:uppercase;l
       }
     },
     es:{
+      p_label:"Dibujo en Paint",
+      p_h2:"Versión para los muy novatos",
+      p_title:"Sin título - Paint",
+      p_you:"TÚ",
+      p_come:"¡VEN AQUÍ!",
+      p_farm:"voy a farmear…",
+      p_bubble:"burbuja",
+      p_cap:"Obra original, dibujada con corazón y cero talento. Si ni así lo entiendes, ya no podemos hacer nada por ti.",
       g_label:"Tutorial en imágenes",
       g_h2:"Cómo gankear bot (jungler novato)",
       g_intro:"4 pasos, flechas, cero excusas. Si después de esto sigues sin entenderlo, el problema no es la línea.",
@@ -965,6 +1005,14 @@ h1{font:900 clamp(38px,9vw,104px)/1.02 var(--display);text-transform:uppercase;l
       }
     },
     de:{
+      p_label:"Paint-Zeichnung",
+      p_h2:"Version für ganz Ahnungslose",
+      p_title:"Unbenannt - Paint",
+      p_you:"DU",
+      p_come:"KOMM HER!",
+      p_farm:"ich farme…",
+      p_bubble:"Blase",
+      p_cap:"Originalwerk, mit Herz und null Talent gezeichnet. Wenn du selbst das nicht kapierst, können wir nichts mehr für dich tun.",
       g_label:"Tutorial in Bildern",
       g_h2:"Wie man Bot gankt (Anfänger-Jungler)",
       g_intro:"4 Schritte, Pfeile, null Ausreden. Wenn du es danach noch nicht kapierst, liegt es nicht an der Lane.",
@@ -1112,6 +1160,14 @@ h1{font:900 clamp(38px,9vw,104px)/1.02 var(--display);text-transform:uppercase;l
       }
     },
     pt:{
+      p_label:"Desenho no Paint",
+      p_h2:"Versão para os muito noobs",
+      p_title:"Sem título - Paint",
+      p_you:"TU",
+      p_come:"VEM CÁ!",
+      p_farm:"vou farmar…",
+      p_bubble:"bolha",
+      p_cap:"Obra original, desenhada com o coração e zero talento. Se nem isto percebes, já não podemos fazer mais nada por ti.",
       g_label:"Tutorial em imagens",
       g_h2:"Como gankar bot (jungler iniciante)",
       g_intro:"4 passos, setas, zero desculpas. Se depois disto ainda não percebeste, o problema não é a lane.",
