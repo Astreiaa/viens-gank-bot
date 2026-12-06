@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Viens gank bot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* Un diaporama : une diapo par sujet, flèches ou balayage pour avancer.
+   Design du client League of Legends : bleu nuit à motif hextech, filets dorés, accents turquoise (Nami). */
+:root{
+  --abyss:#010a13;--navy:#091428;
+  --gold:#c8aa6e;--gold-hi:#f0e6d2;--gold-lo:#785a28;--gold-line:#3a2d12;
+  --hex:#0ac8b9;--hex-hi:#cdfafa;--hex-deep:#0a323c;
+  --text:#aaa593;--muted:#8d8878;--red:#e84057;--team:#6cb6ff;
+  --display:"Cinzel","Trajan Pro","Times New Roman",serif;
+  --body:"Lato","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--abyss)}
+body{margin:0;color:var(--text);font:400 17px/1.55 var(--body);-webkit-font-smoothing:antialiased;
+  height:100vh;height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  background:
+    radial-gradient(900px 520px at 50% -90px,rgba(10,200,185,.17),transparent 70%),
+    radial-gradient(700px 440px at 100% 38%,rgba(120,90,40,.13),transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cg fill='%23c8aa6e' fill-opacity='.055' fill-rule='nonzero'%3E%3Cpath d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9v12.7l10.99 6.34 11-6.35V17.9l-11-6.34L3 17.9zM0 15l12.98-7.5V0h-2v6.35L0 12.69v2.3zm0 18.5L12.98 41v8h-2v-6.85L0 35.81v-2.3zM15 0v7.5L27.99 15H28v-2.31h-.01L17 6.35V0h-2zm0 49v-8l12.99-7.5H28v2.31h-.01L17 42.15V49h-2z'/%3E%3C/g%3E%3C/svg%3E") 0 0/56px 98px,
+    var(--abyss)}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0}
+.wrap{max-width:1072px;margin:0 auto;padding-inline:clamp(16px,4vw,32px)}
+:focus-visible{outline:2px solid var(--hex);outline-offset:3px}
+button{font-family:inherit}
+
+/* Cadre doré */
+.frame{position:relative;border:1px solid transparent;border-image:linear-gradient(180deg,var(--gold),var(--gold-lo)) 1;
+  background:linear-gradient(180deg,rgba(10,28,48,.93),rgba(1,10,19,.95));box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.frame::after{content:"";position:absolute;inset:-1px;pointer-events:none;
+  background:
+    linear-gradient(var(--gold),var(--gold)) 0 0/14px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) 0 0/2px 14px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) 100% 0/14px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) 100% 0/2px 14px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) 0 100%/14px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) 0 100%/2px 14px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) 100% 100%/14px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) 100% 100%/2px 14px no-repeat}
+.ghost{border:2px dashed var(--gold-lo);border-image:none}
+.ghost::after,.nope::after{display:none}
+.nope{border:2px dashed var(--red);border-image:none}
+
+/* Barre du haut : la ligne se remplit comme un écran de chargement */
+.nav{position:relative;z-index:30;background:rgba(1,10,19,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--gold-line)}
+.nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--hex),var(--gold));animation:load 30s linear forwards}
+@keyframes load{to{transform:scaleX(1)}}
+.nav-in{display:flex;align-items:center;gap:16px;height:52px}
+.brand{display:flex;align-items:center;gap:10px;font:800 15px/1 var(--display);letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-right:auto}
+.hexmark{width:22px;height:25px;background:linear-gradient(180deg,var(--gold),var(--gold-lo));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.langs{display:flex;gap:2px}
+.lang{font:800 12px/1 var(--body);letter-spacing:.12em;color:var(--muted);background:none;border:1px solid transparent;padding:9px;cursor:pointer;transition:color .15s}
+.lang:hover{color:var(--gold-hi)}
+.lang[aria-pressed="true"]{color:var(--gold-hi);border-color:var(--gold-lo);background:rgba(200,170,110,.09)}
+
+/* Boutons */
+.btn{font:800 13px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);cursor:pointer;
+  background:linear-gradient(180deg,#1e2328,#0a0e13);border:1px solid transparent;border-image:linear-gradient(180deg,var(--gold),var(--gold-lo)) 1;
+  padding:12px 18px;transition:color .15s,box-shadow .15s,background .15s}
+.btn:hover:not(:disabled){color:var(--gold-hi);box-shadow:0 0 16px rgba(10,200,185,.35)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.primary{color:var(--abyss);background:linear-gradient(180deg,#f0e6d2 -30%,#c8aa6e 45%,#9b7a3a);padding:15px 34px;font-size:15px}
+.btn.primary:hover:not(:disabled){color:var(--abyss);box-shadow:0 0 22px rgba(240,230,210,.45)}
+.btn.no{padding:15px 24px;font-size:14px;color:#f3a0ac;border-image:linear-gradient(180deg,#e84057,#7a1f2c) 1}
+.btn.no:hover{color:#ffd6dc;box-shadow:0 0 16px rgba(232,64,87,.4)}
+.btn[aria-pressed="true"]{box-shadow:0 0 0 2px var(--hex),0 0 20px rgba(10,200,185,.4)}
+.btn.no[aria-pressed="true"]{box-shadow:0 0 0 2px var(--red),0 0 20px rgba(232,64,87,.4)}
+.btn.sm{padding:9px 12px;font-size:11px}
+
+/* Le diaporama */
+.deck{position:relative;overflow:hidden;min-height:0}
+.track{display:flex;height:100%;transform:translateX(calc(var(--i,0) * -100%));transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+.slide{position:relative;flex:0 0 100%;min-width:0;height:100%;overflow-x:hidden;overflow-y:auto;display:flex;scrollbar-width:thin;scrollbar-color:var(--gold-lo) transparent}
+.slide-in{position:relative;z-index:1;width:100%;max-width:1072px;margin:auto;padding:clamp(18px,3.4vw,36px) clamp(16px,4vw,32px)}
+.sh{margin-bottom:clamp(16px,2.4vw,26px)}
+.label{font:700 12px/1.3 var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--hex);margin-bottom:10px}
+h2{font:800 clamp(24px,4.2vw,42px)/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--gold-hi);text-wrap:balance;max-width:24ch}
+.sh::after{content:"";display:block;height:1px;margin-top:16px;background:linear-gradient(90deg,var(--gold),transparent 72%)}
+h3{font:800 clamp(17px,2.2vw,21px)/1.2 var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.emote{width:32px;height:32px;vertical-align:middle;margin-left:6px;image-rendering:auto}
+.emote.big{width:44px;height:44px}
+.badge{flex:none;width:52px;height:59px;display:grid;place-items:center;background:linear-gradient(180deg,var(--gold),var(--gold-lo));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.badge span{width:46px;height:53px;display:grid;place-items:center;background:linear-gradient(180deg,#0a1c30,#010a13);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);font:800 19px/1 var(--display);color:var(--gold-hi)}
+.chip{font:800 11px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--hex);border:1px solid var(--hex-deep);background:rgba(10,50,60,.5);padding:5px 8px;align-self:flex-start}
+
+/* 1. Titre */
+.s-title .slide-in{text-align:center}
+.rune{position:absolute;left:50%;top:50%;width:min(720px,140vw);aspect-ratio:1;transform:translate(-50%,-50%);opacity:.5;pointer-events:none}
+.rune svg{width:100%;height:100%;animation:spin 120s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bubbles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bub{position:absolute;bottom:-70px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;border:1.5px solid var(--hex);background:radial-gradient(circle at 30% 28%,rgba(205,250,250,.5),transparent 42%);opacity:0;animation:rise var(--t) linear var(--d) infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}12%{opacity:.7}100%{transform:translate(24px,-760px);opacity:0}}
+.flank{position:absolute;bottom:0;width:min(21vw,250px);pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent);mask-image:linear-gradient(to bottom,#000 55%,transparent);opacity:.92}
+.flank img{display:block;width:100%;height:auto}
+.flank.l{left:clamp(8px,3vw,48px)}
+.flank.r{right:clamp(8px,3vw,48px)}
+.eyebrow{font:700 13px/1.4 var(--body);letter-spacing:.34em;text-transform:uppercase;color:var(--hex)}
+h1{font:900 clamp(38px,9vw,104px)/1.02 var(--display);text-transform:uppercase;letter-spacing:.04em;margin:.3em 0 .12em;text-wrap:balance;
+  background:linear-gradient(180deg,var(--gold-hi) 0%,var(--gold) 55%,var(--gold-lo) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 4px 22px rgba(10,200,185,.25))}
+.tagline{font:600 clamp(16px,2.4vw,22px)/1.3 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi)}
+.orn{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 20px;max-width:380px}
+.orn::before,.orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.orn::after{background:linear-gradient(270deg,transparent,var(--gold))}
+.orn i{width:9px;height:9px;border:1.5px solid var(--gold);transform:rotate(45deg)}
+.lead{max-width:54ch;margin:0 auto;font-size:clamp(17px,2.2vw,20px)}
+.emotes{margin-top:14px;display:flex;justify-content:center;gap:10px}
+.emotes .emote{width:40px;height:40px;margin:0}
+.go{margin-top:22px}
+.hint{margin-top:16px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* 2. Astuces */
+.tipc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tip{padding:22px 22px 24px;display:flex;flex-direction:column;gap:14px;color:var(--gold-hi);font-size:clamp(17px,2vw,21px);line-height:1.45}
+.tip .emote{width:44px;height:44px;margin:0;margin-top:auto}
+
+/* 3. Persos */
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.duo-c{padding:20px 20px 22px;display:flex;flex-direction:column;gap:10px}
+.pname{font:800 clamp(22px,2.8vw,28px)/1.1 var(--display);color:var(--gold-hi);overflow-wrap:anywhere}
+.pname span{color:var(--gold);font-weight:600;font-size:.72em;letter-spacing:.04em;white-space:nowrap}
+.champs-t{font:800 11px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.champ{position:relative;margin:0;border:1px solid var(--gold-lo);background:#07151c;overflow:hidden}
+.champ img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:50% 14%}
+.champ figcaption{position:absolute;left:0;right:0;bottom:0;padding:16px 4px 5px;text-align:center;font:800 12px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--gold-hi);background:linear-gradient(to top,rgba(1,10,19,.95),transparent)}
+.duo-c .btn{align-self:flex-start;margin-top:4px}
+
+/* 4. Quand, où, comment, pourquoi */
+.when{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.when-c{padding:18px 22px 22px}
+.when-c p{color:var(--gold-hi)}
+
+/* 5. Raisons */
+.reasons{list-style:none;padding:0}
+.reasons li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:clamp(14px,2.4vw,24px);align-items:center;padding:12px 0;border-bottom:1px solid var(--gold-line)}
+.reasons li:last-child{border-bottom:0}
+.reasons h3{margin-bottom:2px}
+.reasons p{max-width:64ch}
+
+/* 6. Nami */
+.nami{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+.nami .portrait{border:1px solid var(--gold-lo);overflow:hidden;background:#07151c}
+.nami .portrait img{display:block;width:100%;height:auto}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tool{padding:16px 18px 20px}
+.key{display:grid;place-items:center;width:52px;height:52px;margin-bottom:10px;background:radial-gradient(circle at 50% 30%,#0f4a55,#07151c 70%);border:2px solid var(--gold);box-shadow:0 0 14px rgba(10,200,185,.25),inset 0 0 10px rgba(0,0,0,.6);font:900 24px/1 var(--display);color:var(--gold-hi)}
+.tool h3{font-size:17px}
+.tool p{font-size:15px}
+
+/* 7. Simulateur */
+.sim{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+.lanes{display:grid;gap:10px}
+.lane-btn{font:800 17px/1 var(--display);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);cursor:pointer;
+  background:linear-gradient(180deg,#1e2328,#0a0e13);border:1px solid var(--gold-lo);padding:18px 8px;transition:color .15s,border-color .15s,box-shadow .15s}
+.lane-btn:hover{color:var(--gold-hi);border-color:var(--gold)}
+.lane-btn[aria-pressed="true"]{color:var(--hex-hi);border-color:var(--hex);background:linear-gradient(180deg,var(--hex-deep),var(--navy));box-shadow:0 0 18px rgba(10,200,185,.35),inset 0 0 12px rgba(10,200,185,.2)}
+.verdict{padding:20px 24px 24px}
+.banner{font:900 clamp(30px,5vw,48px)/1 var(--display);letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px;
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold) 60%,var(--gold-lo));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 14px rgba(10,200,185,.4))}
+.banner.lose{background-image:linear-gradient(180deg,#ffd6dc,var(--red) 60%,#8a1f2e);filter:drop-shadow(0 0 14px rgba(232,64,87,.4))}
+.banner.meh{background-image:linear-gradient(180deg,var(--gold-hi),var(--text));filter:none}
+.banner:empty{display:none}
+.verdict dl{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;margin:12px 0 14px}
+.verdict dt{color:var(--muted)}
+.verdict dd{font-weight:700;color:var(--gold-hi)}
+.verdict .txt{max-width:58ch}
+.meter-lbl{font:700 11px/1.4 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.meter{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.meter span{height:14px;border:1px solid var(--gold-lo);background:rgba(0,0,0,.4)}
+.meter span.on{background:linear-gradient(180deg,var(--gold-hi),var(--gold));border-color:var(--gold);box-shadow:0 0 8px rgba(200,170,110,.35)}
+
+/* 8. Avec nous */
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.step{display:flex;flex-direction:column;gap:8px;padding:12px;background:rgba(1,10,19,.6)}
+.step svg{display:block;width:100%;height:auto;border:1px solid var(--gold-line);background:#07151c}
+.step h3{display:flex;align-items:center;gap:10px;margin:2px 0 0}
+.step .n{flex:none;display:grid;place-items:center;width:28px;height:32px;background:linear-gradient(180deg,var(--gold),var(--gold-lo));color:#010a13;font:900 16px/1 var(--display);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.step p{font-size:clamp(15px,1.7vw,17px);line-height:1.4;color:var(--gold-hi)}
+.legend{margin-top:12px;font-size:14px;color:var(--gold)}
+.legend.out{font-size:clamp(16px,2vw,19px);color:var(--gold-hi);font-weight:700}
+.perks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.perk{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding:16px 20px 18px;align-items:start}
+.perk h3{font-size:18px}
+.perk p{font-size:15.5px}
+
+/* 9. FAQ */
+.qas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.qa{padding:16px 20px 18px}
+.qa .q{font:700 17px/1.3 var(--display);letter-spacing:.03em;color:var(--gold);margin-bottom:6px}
+
+/* 10. Message pour la team */
+.intro{max-width:62ch;font-size:19px;color:var(--gold-hi);margin-bottom:18px}
+.msgs{display:grid;gap:14px}
+.msg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 20px}
+.msg p{color:var(--gold-hi);font-size:clamp(16px,2vw,19px)}
+.msg p::before{content:"(" attr(data-team) ") ";color:var(--team)}
+
+/* 11. Réponse */
+.quick{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:18px;align-items:start}
+.chat{text-align:left;font:400 15px/1.5 var(--body);background:rgba(1,10,19,.78);border:1px solid var(--gold-line);padding:12px 16px;display:grid;gap:3px}
+.chat b{color:var(--gold-hi);font-weight:700}
+.chat .team{color:var(--team)}
+.chat .sys{color:var(--gold)}
+.chat .all{color:#f08a98}
+.chat .emote{width:24px;height:24px;margin-left:4px}
+.slot{padding:16px 18px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.psub{color:var(--muted);font-size:15px;max-width:30ch}
+.status{display:flex;align-items:center;gap:8px;font:700 12px/1.3 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--hex)}
+.status::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.status.wait{color:var(--muted)}
+.status.wait::before{animation:blink 1.4s ease-in-out infinite}
+.status.bad{color:var(--red)}
+@keyframes blink{50%{opacity:.25}}
+.fine{margin-top:22px;font-size:13.5px;color:var(--muted)}
+.fine p+p{margin-top:6px}
+
+/* Barre du bas : précédent, pastilles, suivant */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px clamp(12px,3vw,24px);border-top:1px solid var(--gold-line);background:rgba(1,10,19,.92)}
+.bar .btn{display:flex;align-items:center;gap:8px;min-width:48px;justify-content:center}
+.mid{display:flex;align-items:center;gap:14px;min-width:0}
+.dots{display:flex;flex-wrap:wrap;justify-content:center}
+.dot{width:22px;height:26px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.dot i{width:10px;height:12px;background:var(--gold-lo);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);transition:transform .2s,background .2s}
+.dot:hover i{background:var(--gold)}
+.dot[aria-current="true"] i{background:var(--hex);transform:scale(1.5)}
+.count{font:800 13px/1 var(--display);letter-spacing:.14em;color:var(--gold);white-space:nowrap}
+
+#pops{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.pop{position:absolute;border-radius:50%;border:1.5px solid var(--hex);background:radial-gradient(circle at 30% 28%,rgba(205,250,250,.6),rgba(10,200,185,.12) 55%)}
+.qpop{position:absolute;font:900 30px/1 var(--display);color:var(--red);text-shadow:0 0 12px rgba(232,64,87,.7)}
+
+@media (max-width:1000px){.flank{display:none}}
+@media (max-width:860px){
+  .tipc,.duo,.when,.perks,.qas,.sim,.end,.steps{grid-template-columns:minmax(0,1fr)}
+  .nami{grid-template-columns:minmax(0,1fr)}
+  .nami .portrait{max-width:170px}
+  .gallery{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .brand{letter-spacing:.16em}
+  .lang{padding:9px 7px}
+  .bar .btn span{display:none}
+  .count{display:none}
+  .dot{width:18px}
+  .tools{grid-template-columns:minmax(0,1fr)}
+  .msg{grid-template-columns:minmax(0,1fr)}
+  .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  .track{transition:none}
+  .rune svg,.status.wait::before{animation:none}
+  .nav::after{animation:none;transform:scaleX(1)}
+  .bubbles{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" data-ia="nav_label" aria-label="Navigation">
+  <div class="wrap nav-in">
+    <span class="brand"><span class="hexmark" aria-hidden="true"></span>Botlane</span>
+    <div class="langs" role="group" data-ia="langs_label" aria-label="Langue">
+      <button class="lang" type="button" data-lang="fr" aria-pressed="true" lang="fr" title="Français">FR</button>
+      <button class="lang" type="button" data-lang="en" aria-pressed="false" lang="en" title="English">EN</button>
+      <button class="lang" type="button" data-lang="es" aria-pressed="false" lang="es" title="Español">ES</button>
+      <button class="lang" type="button" data-lang="de" aria-pressed="false" lang="de" title="Deutsch">DE</button>
+      <button class="lang" type="button" data-lang="pt" aria-pressed="false" lang="pt" title="Português">PT</button>
+    </div>
+  </div>
+</nav>
+
+<main class="deck" id="deck" role="region" aria-roledescription="carousel" data-ia="deck_label" aria-label="Diaporama">
+<div class="track" id="track">
+
+<!-- 1. Titre -->
+<section class="slide s-title" role="group" aria-roledescription="slide">
+  <div class="rune" aria-hidden="true">
+    <svg viewBox="0 0 400 400" fill="none">
+      <circle cx="200" cy="200" r="196" stroke="#785a28" stroke-width="2" stroke-dasharray="2 9"/>
+      <circle cx="200" cy="200" r="178" stroke="#c8aa6e" stroke-width="1"/>
+      <circle cx="200" cy="200" r="160" stroke="#0ac8b9" stroke-width="1" stroke-opacity=".6" stroke-dasharray="30 12"/>
+      <polygon points="200,50 329.9,125 329.9,275 200,350 70.1,275 70.1,125" stroke="#c8aa6e" stroke-width="1.5"/>
+      <polygon points="200,350 329.9,275 329.9,125 200,50 70.1,125 70.1,275" stroke="#0ac8b9" stroke-width="1" stroke-opacity=".5" transform="rotate(30 200 200)"/>
+      <circle cx="200" cy="200" r="112" stroke="#785a28" stroke-width="1"/>
+    </svg>
+  </div>
+  <div class="bubbles" aria-hidden="true">
+    <span class="bub" style="--x:6%;--s:22px;--d:0s;--t:11s"></span><span class="bub" style="--x:18%;--s:38px;--d:3s;--t:14s"></span>
+    <span class="bub" style="--x:34%;--s:16px;--d:6s;--t:10s"></span><span class="bub" style="--x:52%;--s:30px;--d:1.5s;--t:13s"></span>
+    <span class="bub" style="--x:70%;--s:44px;--d:4.5s;--t:15s"></span><span class="bub" style="--x:84%;--s:20px;--d:8s;--t:11s"></span>
+    <span class="bub" style="--x:94%;--s:30px;--d:2s;--t:12s"></span>
+  </div>
+  <figure class="flank l" aria-hidden="true"><img src="champions/Nami.jpg" alt="" width="308" height="560"></figure>
+  <figure class="flank r" aria-hidden="true"><img src="champions/Kaisa.jpg" alt="" width="308" height="560"></figure>
+  <div class="slide-in">
+    <p class="eyebrow" data-i="eyebrow"></p>
+    <h1 data-i="h1"></h1>
+    <p class="tagline" data-i="tagline"></p>
+    <div class="orn" aria-hidden="true"><i></i></div>
+    <p class="lead" data-i="lead"></p>
+    <p class="emotes" aria-hidden="true"><img class="emote" src="emotes/peepoHappy.webp" alt=""><img class="emote" src="emotes/KEKW.webp" alt=""><img class="emote" src="emotes/monkaS.webp" alt=""></p>
+    <div class="go"><button class="btn primary" type="button" id="go-start" data-i="go_start"></button></div>
+    <p class="hint" data-i="hint"></p>
+  </div>
+</section>
+
+<!-- 2. Astuces de chargement -->
+<section class="slide" role="group" aria-roledescription="slide">
+  <div class="slide-in">
+    <header class="sh"><p class="label" data-i="tips_t"></p><h2 data-i="tips_h"></h2></header>
+    <div class="tipc">
+      <article class="tip frame"><div class="badge" aria-hidden="true"><span>1</span></div><p data-i="tip1"></p><img class="emote" src="emotes/KEKW.webp" alt="KEKW"></article>
+      <article class="tip frame"><div class="badge" aria-hidden="true"><span>2</span></div><p data-i="tip2"></p><img class="emote" src="emotes/monkaS.webp" alt="monkaS"></article>
+      <article class="tip frame"><div class="badge" aria-hidden="true"><span>3</span></div><p data-i="tip3"></p><img class="emote" src="emotes/peepoHappy.webp" alt="peepoHappy"></article>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Ce qu'on joue -->
+<section class="slide" role="group" aria-roledescription="slide">
+  <div class="slide-in">
+    <header class="sh"><p class="label" data-i="j_label"></p><h2 data-i="j_h2"></h2></header>
+    <div class="duo">
+      <article class="duo-c frame">
+        <p class="chip">Support</p>
+        <p class="pname">Bulle Deau Zer <span>#BTP</span></p>
+        <p class="champs-t" data-i="champs_t"></p>
+        <div class="gallery">
+          <figure class="champ"><img src="champions/Nami.jpg" alt="Nami" width="308" height="560"><figcaption>Nami</figcaption></figure>
+          <figure class="champ"><img src="champions/Karma.jpg" alt="Karma" width="308" height="560"><figcaption>Karma</figcaption></figure>
+          <figure class="champ"><img src="champions/Seraphine.jpg" alt="Seraphine" width="308" height="560"><figcaption>Seraphine</figcaption></figure>
+          <figure class="champ"><img src="champions/Lulu.jpg" alt="Lulu" width="308" height="560"><figcaption>Lulu</figcaption></figure>
+        </div>
+        <button class="btn sm copy" type="button" data-copy="Bulle Deau Zer#BTP" data-i="copy_btn"></button>
+      </article>
+      <article class="duo-c frame">
+        <p class="chip">ADC</p>
+        <p class="pname">Neyrøwks <span>#EUW</span></p>
+        <p class="champs-t" data-i="champs_t"></p>
+        <div class="gallery">
+          <figure class="champ"><img src="champions/Kaisa.jpg" alt="Kai'Sa" width="308" height="560"><figcaption>Kai'Sa</figcaption></figure>
+          <figure class="champ"><img src="champions/Ashe.jpg" alt="Ashe" width="308" height="560"><figcaption>Ashe</figcaption></figure>
+          <figure class="champ"><img src="champions/Ezreal.jpg" alt="Ezreal" width="308" height="560"><figcaption>Ezreal</figcaption></figure>
+          <figure class="champ"><img src="champions/Caitlyn.jpg" alt="Caitlyn" width="308" height="560"><figcaption>Caitlyn</figcaption></figure>
+        </div>
+        <button class="btn sm copy" type="button" data-copy="Neyrøwks#EUW" data-i="copy_btn"></button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Quand, où, comment, pourquoi -->
+<section class="slide" role="group" aria-roledescription="slide">
+  <div class="slide-in">
+    <header class="sh"><p class="label" data-i="w_label"></p><h2 data-i="w_h2"></h2></header>
+    <div class="when">
+      <article class="when-c frame"><h3 data-i="w1t"></h3><p data-i="w1p"></p></article>
+      <article class="when-c frame"><h3 data-i="w2t"></h3><p data-i="w2p"></p></article>
+      <article class="when-c frame"><h3 data-i="w3t"></h3><p data-i="w3p"></p></article>
+      <article class="when-c frame"><h3 data-i="w4t"></h3><p data-i="w4p"></p></article>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Cinq raisons -->
+<section class="slide" role="group" aria-roledescription="slide">
+  <div class="slide-in">
+    <header class="sh"><p class="label" data-i="r_label"></p><h2 data-i="r_h2"></h2></header>
+    <ol class="reasons">
+      <li><div class="badge" aria-hidden="true"><span>1</span></div><div><h3 data-i="r1t"></h3><p data-i="r1s"></p></div></li>
+      <li><div class="badge" aria-hidden="true"><span>2</span></div><div><h3 data-i="r2t"></h3><p data-i="r2s"></p></div></li>
+      <li><div class="badge" aria-hidden="true"><span>3</span></div><div><h3 data-i="r3t"></h3><p data-i="r3s"></p></div></li>
+      <li><div class="badge" aria-hidden="true"><span>4</span></div><div><h3 data-i="r4t"></h3><p data-i="r4s"></p></div></li>
+      <li><div class="badge" aria-hidden="true"><span>5</span></div><div><h3 data-i="r5t"></h3><p data-i="r5s"></p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 6. Le kit de Nami -->
+<section class="slide" role="group" aria-roledescription="slide">
+  <div class="slide-in">
+    <header class="sh"><p class="label" data-i="k_label"></p><h2 data-i="k_h2"></h2></header>
+    <div class="nami">
+      <figure class="portrait"><img src="champions/Nami.jpg" alt="Nami" width="308" height="560"></figure>
+      <div class="tools">
+        <article class="tool frame"><div class="key">Q</div><h3 data-i="sq_t"></h3><p data-i="sq_p"></p></article>
+        <article class="tool frame"><div class="key">W</div><h3 data-i="sw_t"></h3><p data-i="sw_p"></p></article>
+        <article class="tool frame"><div class="key">E</div><h3 data-i="se_t"></h3><p data-i="se_p"></p></article>
+        <article class="tool frame"><div class="key">R</div><h3 data-i="sr_t"></h3><p data-i="sr_p"></p></article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6b. Tuto gank en images -->
+<section class="slide" role="group" aria-roledescription="slide">
+  <div class="slide-in">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><clipPath id="clipc" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath><marker id="ah" markerWidth="4.5" markerHeight="4.5" refX="3.2" refY="2.25" orient="auto" viewBox="0 0 8 8" markerUnits="strokeWidth"><path d="M0,0 L8,4 L0,8 z" fill="#c8aa6e"/></marker></defs></svg>
+    <header class="sh"><p class="label" data-i="g_label"></p><h2 data-i="g_h2"></h2></header>
+    <p class="intro" data-i="g_intro"></p>
+    <div class="steps"><article class="step frame"><svg viewBox="0 0 200 140" role="img" data-ia="g1t"><rect width="200" height="140" fill="#07151c"/><ellipse cx="22" cy="12" rx="26" ry="14" fill="#14391d"/><polygon points="0,26 0,48 200,90 200,68" fill="#0a4a55" opacity=".55"/><rect x="8" y="94" width="184" height="28" rx="5" fill="#2a2412" stroke="#785a28"/><ellipse cx="138" cy="82" rx="13" ry="7" fill="#1f5a2a" stroke="#2f8a40"/><rect x="14" y="102" width="12" height="12" fill="#1e3a6e" stroke="#5aa0ff"/><rect x="176" y="102" width="12" height="12" fill="#6e1e2a" stroke="#e84057"/><path d="M36 108 H92" fill="none" stroke="#c8aa6e" stroke-width="2.4"  marker-end="url(#ah)"/><rect x="124" y="98" width="6" height="6" fill="#5aa0ff"/><rect x="124" y="116" width="6" height="6" fill="#5aa0ff"/><rect x="132" y="98" width="6" height="6" fill="#5aa0ff"/><rect x="132" y="116" width="6" height="6" fill="#5aa0ff"/><rect x="140" y="98" width="6" height="6" fill="#5aa0ff"/><rect x="140" y="116" width="6" height="6" fill="#5aa0ff"/><image href="champions/Nami.jpg" x="100" y="91" width="20" height="20" preserveAspectRatio="xMidYMin slice" clip-path="url(#clipc)"/><circle cx="110" cy="101" r="10" fill="none" stroke="#0ac8b9" stroke-width="2"/><image href="champions/Kaisa.jpg" x="100" y="105" width="20" height="20" preserveAspectRatio="xMidYMin slice" clip-path="url(#clipc)"/><circle cx="110" cy="115" r="10" fill="none" stroke="#5aa0ff" stroke-width="2"/><g opacity="1"><circle cx="164" cy="101" r="10" fill="#4a1313" stroke="#e84057" stroke-width="2"/><text x="164" y="101" text-anchor="middle" dominant-baseline="central" fill="#f0e6d2" style="font:800 11px Cinzel,serif">E</text></g><g opacity="1"><circle cx="164" cy="115" r="10" fill="#4a1313" stroke="#e84057" stroke-width="2"/><text x="164" y="115" text-anchor="middle" dominant-baseline="central" fill="#f0e6d2" style="font:800 11px Cinzel,serif">E</text></g></svg><h3><b class="n">1</b><span data-i="g1t"></span></h3><p data-i="g1p"></p></article><article class="step frame"><svg viewBox="0 0 200 140" role="img" data-ia="g2t"><rect width="200" height="140" fill="#07151c"/><ellipse cx="22" cy="12" rx="26" ry="14" fill="#14391d"/><polygon points="0,26 0,48 200,90 200,68" fill="#0a4a55" opacity=".55"/><rect x="8" y="94" width="184" height="28" rx="5" fill="#2a2412" stroke="#785a28"/><ellipse cx="138" cy="82" rx="13" ry="7" fill="#1f5a2a" stroke="#2f8a40"/><rect x="14" y="102" width="12" height="12" fill="#1e3a6e" stroke="#5aa0ff"/><rect x="176" y="102" width="12" height="12" fill="#6e1e2a" stroke="#e84057"/><path d="M34 26 C70 38 100 60 126 76" fill="none" stroke="#c8aa6e" stroke-width="2.4" stroke-dasharray="5 4" marker-end="url(#ah)"/><circle cx="138" cy="82" r="11" fill="rgba(10,200,185,.25)" stroke="#0ac8b9" stroke-dasharray="3 3"/><circle cx="138" cy="82" r="3.5" fill="#0ac8b9"/><g opacity="1"><circle cx="22" cy="18" r="10" fill="#3a2d12" stroke="#c8aa6e" stroke-width="2"/><text x="22" y="18" text-anchor="middle" dominant-baseline="central" fill="#f0e6d2" style="font:800 11px Cinzel,serif">J</text></g><image href="champions/Nami.jpg" x="100" y="91" width="20" height="20" preserveAspectRatio="xMidYMin slice" clip-path="url(#clipc)"/><circle cx="110" cy="101" r="10" fill="none" stroke="#0ac8b9" stroke-width="2"/><image href="champions/Kaisa.jpg" x="100" y="105" width="20" height="20" preserveAspectRatio="xMidYMin slice" clip-path="url(#clipc)"/><circle cx="110" cy="115" r="10" fill="none" stroke="#5aa0ff" stroke-width="2"/><g opacity="1"><circle cx="164" cy="101" r="10" fill="#4a1313" stroke="#e84057" stroke-width="2"/><text x="164" y="101" text-anchor="middle" dominant-baseline="central" fill="#f0e6d2" style="font:800 11px Cinzel,serif">E</text></g><g opacity="1"><circle cx="164" cy="115" r="10" fill="#4a1313" stroke="#e84057" stroke-width="2"/><text x="164" y="115" text-anchor="middle" dominant-baseline="central" fill="#f0e6d2" style="font:800 11px Cinzel,serif">E</text></g></svg><h3><b class="n">2</b><span data-i="g2t"></span></h3><p data-i="g2p"></p></article><article class="step frame"><svg viewBox="0 0 200 140" role="img" data-ia="g3t"><rect width="200" height="140" fill="#07151c"/><ellipse cx="22" cy="12" rx="26" ry="14" fill="#14391d"/><polygon points="0,26 0,48 200,90 200,68" fill="#0a4a55" opacity=".55"/><rect x="8" y="94" width="184" height="28" rx="5" fill="#2a2412" stroke="#785a28"/><ellipse cx="138" cy="82" rx="13" ry="7" fill="#1f5a2a" stroke="#2f8a40"/><rect x="14" y="102" width="12" height="12" fill="#1e3a6e" stroke="#5aa0ff"/><rect x="176" y="102" width="12" height="12" fill="#6e1e2a" stroke="#e84057"/><path d="M124 101 H150" fill="none" stroke="#c8aa6e" stroke-width="2.4"  marker-end="url(#ah)"/><path d="M124 115 H150" fill="none" stroke="#c8aa6e" stroke-width="2.4"  marker-end="url(#ah)"/><path d="M146 88 L157 94" fill="none" stroke="#c8aa6e" stroke-width="2.4"  marker-end="url(#ah)"/><g opacity="1"><circle cx="138" cy="82" r="10" fill="#3a2d12" stroke="#c8aa6e" stroke-width="2"/><text x="138" y="82" text-anchor="middle" dominant-baseline="central" fill="#f0e6d2" style="font:800 11px Cinzel,serif">J</text></g><image href="champions/Nami.jpg" x="100" y="91" width="20" height="20" preserveAspectRatio="xMidYMin slice" clip-path="url(#clipc)"/><circle cx="110" cy="101" r="10" fill="none" stroke="#0ac8b9" stroke-width="2"/><image href="champions/Kaisa.jpg" x="100" y="105" width="20" height="20" preserveAspectRatio="xMidYMin slice" clip-path="url(#clipc)"/><circle cx="110" cy="115" r="10" fill="none" stroke="#5aa0ff" stroke-width="2"/><g opacity="1"><circle cx="164" cy="101" r="10" fill="#4a1313" stroke="#e84057" stroke-width="2"/><text x="164" y="101" text-anchor="middle" dominant-baseline="central" fill="#f0e6d2" style="font:800 11px Cinzel,serif">E</text></g><g opacity="1"><circle cx="164" cy="115" r="10" fill="#4a1313" stroke="#e84057" stroke-width="2"/><text x="164" y="115" text-anchor="middle" dominant-baseline="central" fill="#f0e6d2" style="font:800 11px Cinzel,serif">E</text></g><text x="164" y="86" text-anchor="middle" fill="#e84057" style="font:900 16px Cinzel,serif">!</text></svg><h3><b class="n">3</b><span data-i="g3t"></span></h3><p data-i="g3p"></p></article><article class="step frame"><svg viewBox="0 0 200 140" role="img" data-ia="g4t"><rect width="200" height="140" fill="#07151c"/><ellipse cx="22" cy="12" rx="26" ry="14" fill="#14391d"/><polygon points="0,26 0,48 200,90 200,68" fill="#0a4a55" opacity=".55"/><rect x="8" y="94" width="184" height="28" rx="5" fill="#2a2412" stroke="#785a28"/><ellipse cx="138" cy="82" rx="13" ry="7" fill="#1f5a2a" stroke="#2f8a40"/><rect x="14" y="102" width="12" height="12" fill="#1e3a6e" stroke="#5aa0ff"/><rect x="176" y="102" width="12" height="12" fill="#6e1e2a" stroke="#e84057"/><path d="M124 115 H150" fill="none" stroke="#c8aa6e" stroke-width="2.4"  marker-end="url(#ah)"/><circle cx="164" cy="101" r="16" fill="rgba(10,200,185,.28)" stroke="#0ac8b9" stroke-width="2"/><g opacity="1"><circle cx="164" cy="101" r="10" fill="#4a1313" stroke="#e84057" stroke-width="2"/><text x="164" y="101" text-anchor="middle" dominant-baseline="central" fill="#f0e6d2" style="font:800 11px Cinzel,serif">E</text></g><g opacity="0.4"><circle cx="164" cy="115" r="10" fill="#4a1313" stroke="#e84057" stroke-width="2"/><text x="164" y="115" text-anchor="middle" dominant-baseline="central" fill="#f0e6d2" style="font:800 11px Cinzel,serif">E</text></g><path d="M158 109 L170 121 M170 109 L158 121" stroke="#e84057" stroke-width="2.4"/><g opacity="1"><circle cx="146" cy="82" r="10" fill="#3a2d12" stroke="#c8aa6e" stroke-width="2"/><text x="146" y="82" text-anchor="middle" dominant-baseline="central" fill="#f0e6d2" style="font:800 11px Cinzel,serif">J</text></g><image href="champions/Nami.jpg" x="100" y="91" width="20" height="20" preserveAspectRatio="xMidYMin slice" clip-path="url(#clipc)"/><circle cx="110" cy="101" r="10" fill="none" stroke="#0ac8b9" stroke-width="2"/><image href="champions/Kaisa.jpg" x="100" y="105" width="20" height="20" preserveAspectRatio="xMidYMin slice" clip-path="url(#clipc)"/><circle cx="110" cy="115" r="10" fill="none" stroke="#5aa0ff" stroke-width="2"/><text x="164" y="76" text-anchor="middle" fill="#0ac8b9" style="font:900 12px Cinzel,serif">Q</text><text x="70" y="70" text-anchor="middle" fill="#c8aa6e" stroke="#010a13" stroke-width="3" paint-order="stroke" style="font:900 22px Cinzel,serif">KILL</text></svg><h3><b class="n">4</b><span data-i="g4t"></span></h3><p data-i="g4p"></p></article></div>
+    <p class="legend" data-i="g_legend"></p>
+    <p class="legend out" data-i="g_outro"></p>
+  </div>
+</section>
+
+<!-- 7. Simulateur de gank -->
+<section class="slide" role="group" aria-roledescription="slide">
+  <div class="slide-in">
+    <header class="sh"><p class="label" data-i="s_label"></p><h2 data-i="s_h2"></h2></header>
+    <div class="sim">
+      <div class="lanes" role="group" data-ia="tabs_label" aria-label="Lane">
+        <button class="lane-btn" type="button" data-lane="top" aria-pressed="false">Top</button>
+        <button class="lane-btn" type="button" data-lane="mid" aria-pressed="false">Mid</button>
+        <button class="lane-btn" type="button" data-lane="bot" aria-pressed="false">Bot</button>
+      </div>
+      <div class="verdict frame" aria-live="polite">
+        <p class="banner" id="stamp"></p>
+        <h3 id="v-title"></h3>
+        <dl id="v-rows"></dl>
+        <p class="txt" id="v-text"></p>
+        <p class="meter-lbl" data-i="meter_lbl"></p>
+        <div class="meter" id="meter" role="img"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Pourquoi jouer avec nous -->
+<section class="slide" role="group" aria-roledescription="slide">
+  <div class="slide-in">
+    <header class="sh"><p class="label" data-i="a_label"></p><h2 data-i="a_h2"></h2></header>
+    <div class="perks">
+      <article class="perk frame"><div class="badge" aria-hidden="true"><span>1</span></div><div><h3 data-i="a1t"></h3><p data-i="a1p"></p></div></article>
+      <article class="perk frame"><div class="badge" aria-hidden="true"><span>2</span></div><div><h3 data-i="a2t"></h3><p data-i="a2p"></p></div></article>
+      <article class="perk frame"><div class="badge" aria-hidden="true"><span>3</span></div><div><h3 data-i="a3t"></h3><p data-i="a3p"></p></div></article>
+      <article class="perk frame"><div class="badge" aria-hidden="true"><span>4</span></div><div><h3 data-i="a4t"></h3><p data-i="a4p"></p></div></article>
+      <article class="perk frame"><div class="badge" aria-hidden="true"><span>5</span></div><div><h3 data-i="a5t"></h3><p data-i="a5p"></p></div></article>
+      <article class="perk frame"><div class="badge" aria-hidden="true"><span>6</span></div><div><h3 data-i="a6t"></h3><p data-i="a6p"></p></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- 9. FAQ -->
+<section class="slide" role="group" aria-roledescription="slide">
+  <div class="slide-in">
+    <header class="sh"><p class="label" data-i="q_label"></p><h2>FAQ <img class="emote big" src="emotes/Pepega.webp" alt="Pepega"></h2></header>
+    <div class="qas">
+      <article class="qa frame"><p class="q" data-i="q1q"></p><p data-i="q1a"></p></article>
+      <article class="qa frame"><p class="q" data-i="q2q"></p><p data-i="q2a"></p></article>
+      <article class="qa frame"><p class="q" data-i="q3q"></p><p data-i="q3a"></p></article>
+      <article class="qa frame"><p class="q" data-i="q4q"></p><p data-i="q4a"></p></article>
+      <article class="qa frame"><p class="q" data-i="q5q"></p><p data-i="q5a"></p></article>
+    </div>
+  </div>
+</section>
+
+<!-- 10. Message pour le reste de la team -->
+<section class="slide" role="group" aria-roledescription="slide">
+  <div class="slide-in">
+    <header class="sh"><p class="label" data-i="t_label"></p><h2><span data-i="t_h2"></span><img class="emote big" src="emotes/peepoClap.webp" alt="peepoClap"></h2></header>
+    <p class="intro" data-i="t_intro"></p>
+    <div class="msgs">
+      <article class="msg frame"><p data-i="tm1" data-team-key="chat_team"></p><button class="btn sm copy" type="button" data-copyk="tm1" data-i="copy_msg"></button></article>
+      <article class="msg frame"><p data-i="tm2" data-team-key="chat_team"></p><button class="btn sm copy" type="button" data-copyk="tm2" data-i="copy_msg"></button></article>
+      <article class="msg frame"><p data-i="tm3" data-team-key="chat_team"></p><button class="btn sm copy" type="button" data-copyk="tm3" data-i="copy_msg"></button></article>
+    </div>
+  </div>
+</section>
+
+<!-- 11. Ta réponse -->
+<section class="slide" role="group" aria-roledescription="slide">
+  <div class="slide-in">
+    <header class="sh"><p class="label" data-i="chat_label"></p><h2 data-i="end_h2"></h2></header>
+    <div class="quick">
+      <button class="btn primary" type="button" id="btn-ok" aria-pressed="false" data-i="quick_btn"></button>
+      <button class="btn no" type="button" id="btn-no" aria-pressed="false" data-i="quick_no"></button>
+    </div>
+    <div class="end">
+      <div class="chat" id="chat" role="log" aria-live="polite" data-ia="chat_label" aria-label="Chat"></div>
+      <article class="slot frame ghost" id="slot-j">
+        <p class="chip">Jungler</p>
+        <p class="pname" data-i="j_name"></p>
+        <p class="psub" id="j-sub"></p>
+        <p class="status wait" id="j-status"></p>
+      </article>
+    </div>
+    <div class="fine"><p data-i="f1"></p><p data-i="f2"></p></div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<div class="bar">
+  <button class="btn" type="button" id="prev" data-ia="nav_prev"><b aria-hidden="true">←</b><span data-i="nav_prev"></span></button>
+  <div class="mid"><div class="dots" id="dots" role="group" data-ia="dots_label"></div><span class="count" id="count" aria-hidden="true"></span></div>
+  <button class="btn" type="button" id="next" data-ia="nav_next"><span data-i="nav_next"></span><b aria-hidden="true">→</b></button>
+</div>
+
+<div id="emote-bank" hidden aria-hidden="true">
+  <img data-emote="peepoHappy" src="emotes/peepoHappy.webp" alt="peepoHappy">
+  <img data-emote="peepoSad" src="emotes/peepoSad.webp" alt="peepoSad">
+  <img data-emote="peepoClap" src="emotes/peepoClap.webp" alt="peepoClap">
+  <img data-emote="monkaS" src="emotes/monkaS.webp" alt="monkaS">
+  <img data-emote="KEKW" src="emotes/KEKW.webp" alt="KEKW">
+  <img data-emote="Pepega" src="emotes/Pepega.webp" alt="Pepega">
+</div>
+
+<div id="pops" aria-hidden="true"></div>
+
+<script>
+(function(){
+  /* ---------- Traductions ---------- */
+  var T = {
+    fr:{
+      g_label:"Tuto en images",
+      g_h2:"Comment gank bot (jungler débutant)",
+      g_intro:"4 étapes, des flèches, zéro excuse. Si t'as pas compris après ça, le problème c'est pas la lane.",
+      g1t:"On pousse la vague",
+      g1p:"Nami et Neyrøwks poussent les sbires jusqu'à leur tour. Les ennemis sont collés sous leur tour, ils ne peuvent plus fuir.",
+      g2t:"Tu passes par la rivière",
+      g2p:"Tu quittes tes camps (oui, tu peux) et tu vas au buisson de la rivière. Le ward de Nami te couvre. Pas besoin de réfléchir.",
+      g3t:"Tu arrives derrière eux",
+      g3p:"Ils regardent la lane. Toi, tu arrives dans leur dos. C'est le seul moment de la partie où t'es utile.",
+      g4t:"Bulle, dégâts, kill",
+      g4p:"Nami bulle (Q), Neyrøwks tape, tu finis. Ça, c'est un gank. Pas un touriste qui passe en faisant une emote.",
+      g_legend:"Nami · Neyrøwks (Kai'Sa) · Toi (J) · Rouge = les victimes",
+      g_outro:"Pas compris ? Ping « ? » et on recommence. (Spoiler : on ping déjà.)",
+      page_title:"Viens gank bot",
+      nav_label:"Navigation",
+      langs_label:"Langue",
+      eyebrow:"Faille de l'invocateur · Botlane",
+      h1:"Viens gank bot",
+      tagline:"Il est où, le jungler ? ???",
+      lead:"Salut jungler. Oui, toi, celui qu'on cherche sur la minimap depuis la minute 1. Lis ça pendant que tu charges : c'est probablement la seule chose utile que tu feras de la partie.",
+      tips_t:"Astuce de chargement",
+      tip1:"Un jungler qui gank bot gagne la partie. Un jungler qui farme pendant qu'on meurt gagne un report et notre mépris.",
+      tip2:"Le dragon est côté bot. Regarde la minimap : oui, le truc dans le coin que tu n'as jamais regardé de ta vie.",
+      tip3:"Nami bloque, Neyrøwks tape, tu finis. Niveau de difficulté : tutoriel. Si tu rates ça, désinstalle.",
+      quick_btn:"Ok, je passe bot",
+      quick_no:"Non, je farme",
+      j_label:"Notre duo",
+      j_h2:"Ce qu'on joue",
+      copy_btn:"Copier le Riot ID",
+      copied:"Copié",
+      copy_fail:"Copie impossible",
+      k_label:"Kit de Nami",
+      k_h2:"Les sorts de Nami",
+      sq_t:"La bulle",
+      sq_p:"Bloque la cible sur place. Quand elle touche, c'est magnifique. Quand elle rate, c'était un test.",
+      sw_t:"Le jet d'eau",
+      sw_p:"Il rebondit : il soigne les alliés et blesse les ennemis. Un soin offert à chaque passage, la maison régale.",
+      se_t:"Le coup de boost",
+      se_p:"Les prochaines attaques de l'allié ciblé ralentissent et font plus mal. L'ADC adore. L'ennemi un peu moins.",
+      sr_t:"Le raz-de-marée",
+      sr_p:"Une vague géante qui envoie les ennemis en l'air. Idéale pour gagner un combat de dragon. Prévoir un parapluie.",
+      r_label:"Notes de patch · Botlane buffée",
+      r_h2:"Cinq raisons de passer par le bas",
+      r1t:"Une bulle, un kill",
+      r2t:"Le dragon est juste à côté",
+      r3t:"La quête de l'ADC adore les kills",
+      r4t:"Ton arrivée fait 3 contre 2",
+      r5t:"La vision est déjà posée",
+      s_label:"Simulateur de gank",
+      s_h2:"Quelle lane mérite ton passage ?",
+      tabs_label:"Choisir une lane",
+      v_title0:"Choisis une lane",
+      dt1:"Alliés sur place",
+      dt2:"Dragon à proximité",
+      dt3:"Trajet",
+      v_text0:"Clique sur Top, Mid ou Bot (ou directement sur la carte). Le duo donne son avis, avec la plus grande objectivité.",
+      meter_lbl:"Note du duo (objectivité : 0 %)",
+      meter_none:"Pas encore de note",
+      meter_score:"Note du duo : {n} sur 10",
+      a_label:"Le duo bot",
+      a_h2:"Pourquoi jouer avec nous",
+      a1t:"On communique",
+      a2t:"La vision, c'est nous",
+      a3t:"Zéro blâme",
+      a4t:"Du soin à volonté",
+      a5t:"De la bonne humeur",
+      a6t:"Pas de prise de tête",
+      a1p:"On ping, on écrit, on parle. Toi, tu réponds jamais. On a l'habitude.",
+      a2p:"Le support pose les wards, parce que ta vision, on a déjà vu ce que ça donne.",
+      a3p:"Si ça rate, c'est le lag. Si ça marche, c'est nous. Si tu ne viens pas, c'est toi, et on le dira dans le chat.",
+      a4p:"Nami soigne. Elle a de l'expérience : elle soigne ton ego depuis le début de la partie.",
+      a5p:"On joue pour gagner, et pour rire. Principalement de toi, mais avec amour.",
+      a6p:"On ne te demande pas de miracle (on a vu ton historique), juste un passage en botlane.",
+      q_label:"FAQ",
+      q1q:"Et si je préfère farmer mes camps ?",
+      q2q:"Et si la bulle rate ?",
+      q3q:"Et si on perd la lane ?",
+      q4q:"Et pour le dragon ?",
+      q5q:"Et si je ne viens toujours pas ?",
+      q1a:"Farme, farme. Tu auras de très beaux camps et 0 kill, comme d'habitude.",
+      q2a:"On dit que c'était un test. Puis on en lance une deuxième.",
+      q3a:"C'est le lag. Toujours le lag. Ou le jungler, mais on le dit : « jgl diff », à voix haute, pour être clair.",
+      q4a:"On le prend ensemble. Tu fais le smite. Si tu le rates, on te le rappellera jusqu'à la fin des temps.",
+      q5a:"On écrira « jgl diff » dans le chat, avec 40 pings « ? ». Ce n'est pas une menace, c'est un tutoriel. Le report, par contre, c'est une menace.",
+      chat_label:"Chat du lobby",
+      chat_team:"(Équipe)",
+      chat_welcome:"Bienvenue sur la Faille de l'invocateur.",
+      c1:" : jgl ?",
+      c2:" : ping ping ping ping ping",
+      c3:" : jgl diff avant même le début de la partie.",
+      c_all:"(Tous) Ennemi : gg ez, merci pour votre jungler. Il est où déjà ? Ah oui, nulle part.",
+      c_load:"Le jungler charge encore… même son PC a peur de la botlane.",
+      cok1:" : ok, je passe bot (pour une fois).",
+      cok2:" : enfin.",
+      cok3:"Honneur +1 pour le jungler. Première fois de la saison.",
+      cno1:" : je farme, gg ez.",
+      cno2:" : ? ? ? ?",
+      cno3:" : jgl diff, 0/6, désinstalle.",
+      cno4:"Vous avez signalé Jungler. Motif : tourisme en jungle, absence totale, inting (léger).",
+      j_name:"Jungler",
+      j_sub:"Place réservée. Il y a un buisson, tu devrais te sentir chez toi.",
+      j_status:"Charge encore…",
+      j_sub_ok:"Enfin sur la botlane. Applaudissements discrets.",
+      j_status_ok:"Prêt (miracle)",
+      j_sub_no:"Farme son scuttle pendant que la botlane perd sans lui. Ça arrive, c'est même sa spécialité.",
+      j_status_no:"AFK en jungle",
+      f1:"Page de fan, sans lien avec Riot Games. Aucun jungler n'a été blessé, juste un peu vexé. Si tu te sens visé, passe bot : ça règle le problème.",
+      f2:"Bulle Deau Zer se prononce comme « bulldozer », d'où le tag #BTP (BTP : bâtiment et travaux publics).",
+      go_start:"Commencer",
+      hint:"Flèches ← → ou glisse l'écran",
+      nav_prev:"Précédent",
+      nav_next:"Suivant",
+      slide_of:"Diapo {n} sur {t}",
+      dots_label:"Diapositives",
+      deck_label:"Diaporama",
+      champs_t:"Persos qu'on joue",
+      tips_h:"Trois vérités qui font mal",
+      end_h2:"Alors, tu passes bot ?",
+      w_label:"Mode d'emploi",
+      w_h2:"Viens nous gank : quand, où, comment, pourquoi",
+      w1t:"Quand ?",
+      w1p:"Dès le niveau 3, quand la bulle est prête (on te ping). Pas « après mon prochain camp » : tu dis ça à chaque partie et tu arrives à la minute 14.",
+      w2t:"Où ?",
+      w2p:"Bot. Rivière du bas, buisson de droite. Oui, c'est en bas de la minimap, celle que tu ignores depuis 3 saisons.",
+      w3t:"Comment ?",
+      w3p:"Tu vois « viens bot », tu marches vers le bas, tu arrives. Si tu te perds, on ping le chemin, comme à la maternelle.",
+      w4t:"Pourquoi ?",
+      w4p:"Un kill, un dragon, un report en moins. Sinon on gagne la lane sans toi et tu feras semblant d'avoir aidé. On a l'habitude.",
+      r1s:"Nami bloque, Neyrøwks tape, tu finis. Même un jungler Fer 4 pourrait le faire. Toi, on espère.",
+      r2s:"Il apparaît dans la rivière du bas. Regarde la minimap, elle n'est pas là pour la déco.",
+      r3s:"Plus d'or, plus de dégâts. Pour une fois, ta présence sert à quelque chose.",
+      r4s:"Deux alliés sur place, trois avec toi. C'est la seule maths que tu sauras faire en game.",
+      r5s:"Tu n'as qu'à arriver. Le ping est déjà fait. On fait déjà ton travail à ta place, c'est dire.",
+      t_label:"À copier-coller dans le chat",
+      t_h2:"Un message pour le reste de la team",
+      t_intro:"Copie, colle, Entrée. Si le top râle, mute-le. C'est le jeu.",
+      tm1:"Top : jgl passe bot, joue safe, tu n'as pas de prio. Il viendra après le dragon (jamais).",
+      tm2:"Mid : oui, il sait que tu existes. Il a juste décidé de t'ignorer. Comme tes pings.",
+      tm3:"Tous : jgl diff avant la 15e minute. On a la bulle, un plan et le dragon. Si ça rate, ff 15, sans rancune.",
+      copy_msg:"Copier",
+      lanes:{
+        top:{title:"Top : la grande île",stamp:"Défaite",rows:["1","Non","Long. Très long."],text:"Les larves du Néant sont de ce côté, c'est vrai. Mais pour un gank, c'est un aller simple : si la cible a Flash, tu rentres à pied. Prévois un sandwich et un GPS."},
+        mid:{title:"Mid : le carrefour",stamp:"À revoir",rows:["1","À mi-chemin","Court"],text:"Le trajet est court, mais la cible peut fuir de tous les côtés, et le mid aime demander « tu ganks où, là ? ». Un bon gank, avec un peu plus d'incertitude."},
+        bot:{title:"Bot : le duo qui t'attend",stamp:"Victoire",rows:["2, dont une bulle","Juste à côté","Rivière du bas, déjà wardée"],text:"Deux alliés qui t'attendent, une bulle prête et le dragon à vingt pas. Même l'équipe adverse trouve ça bien organisé."}
+      }
+    },
+    en:{
+      g_label:"Tutorial in pictures",
+      g_h2:"How to gank bot (rookie jungler)",
+      g_intro:"4 steps, arrows, zero excuses. If you still don't get it after this, the problem isn't the lane.",
+      g1t:"Push the wave",
+      g1p:"Nami and Neyrøwks push the minions to their tower. The enemies are glued under their tower and can't run.",
+      g2t:"Take the river",
+      g2p:"Leave your camps (yes, you can) and walk to the river bush. Nami's ward covers you. No thinking required.",
+      g3t:"Arrive behind them",
+      g3p:"They're watching the lane. You show up behind them. It's the only moment of the game you're useful.",
+      g4t:"Bubble, damage, kill",
+      g4p:"Nami bubbles (Q), Neyrøwks hits, you finish. That's a gank. Not a tourist walking by doing an emote.",
+      g_legend:"Nami · Neyrøwks (Kai'Sa) · You (J) · Red = the victims",
+      g_outro:"Didn't get it? Ping “?” and we start over. (Spoiler: we're already pinging.)",
+      page_title:"Come gank bot",
+      nav_label:"Navigation",
+      langs_label:"Language",
+      eyebrow:"Summoner's Rift · Bot lane",
+      h1:"Come gank bot",
+      tagline:"Where's the jungler? ???",
+      lead:"Hey jungler. Yes, you, the one we've been looking for on the minimap since minute 1. Read this while you load: it's probably the only useful thing you'll do this game.",
+      tips_t:"Loading tip",
+      tip1:"A jungler who ganks bot wins the game. A jungler who farms while we die wins a report and our contempt.",
+      tip2:"The dragon is on the bot side. Check the minimap: yes, the thing in the corner you've never looked at in your life.",
+      tip3:"Nami blocks, Neyrøwks hits, you finish. Difficulty level: tutorial. If you miss that, uninstall.",
+      quick_btn:"OK, I'm going bot",
+      quick_no:"No, I'm farming",
+      j_label:"Our duo",
+      j_h2:"What we play",
+      copy_btn:"Copy Riot ID",
+      copied:"Copied",
+      copy_fail:"Copy failed",
+      k_label:"Nami's kit",
+      k_h2:"Nami's spells",
+      sq_t:"The bubble",
+      sq_p:"Stops the target in place. When it lands, it's beautiful. When it misses, it was a test.",
+      sw_t:"The water jet",
+      sw_p:"It bounces: heals allies, hurts enemies. A free heal on every visit, house special.",
+      se_t:"The boost",
+      se_p:"The chosen ally's next attacks slow and hit harder. The ADC loves it. The enemy, a bit less.",
+      sr_t:"The tidal wave",
+      sr_p:"A giant wave that launches enemies into the air. Perfect for winning a dragon fight. Bring an umbrella.",
+      r_label:"Patch notes · Bot lane buffed",
+      r_h2:"Five reasons to go bottom",
+      r1t:"One bubble, one kill",
+      r2t:"The dragon is right next door",
+      r3t:"The ADC quest loves kills",
+      r4t:"Your arrival makes it 3 vs 2",
+      r5t:"The vision is already placed",
+      s_label:"Gank simulator",
+      s_h2:"Which lane deserves your visit?",
+      tabs_label:"Choose a lane",
+      v_title0:"Pick a lane",
+      dt1:"Allies on the spot",
+      dt2:"Dragon nearby",
+      dt3:"Route",
+      v_text0:"Click Top, Mid or Bot (or the map directly). The duo gives its opinion, with total objectivity.",
+      meter_lbl:"Duo's score (objectivity: 0%)",
+      meter_none:"No score yet",
+      meter_score:"Duo's score: {n} out of 10",
+      a_label:"The bot duo",
+      a_h2:"Why play with us",
+      a1t:"We communicate",
+      a2t:"Vision is on us",
+      a3t:"Zero blame",
+      a4t:"Healing on tap",
+      a5t:"Good vibes",
+      a6t:"No headache",
+      a1p:"We ping, we type, we talk. You never answer. We're used to it.",
+      a2p:"The support places the wards, because we've already seen what your vision looks like.",
+      a3p:"If it fails, it's lag. If it works, it's us. If you don't come, it's you, and we'll say it in chat.",
+      a4p:"Nami heals. She has experience: she's been healing your ego since the start of the game.",
+      a5p:"We play to win, and to laugh. Mostly at you, but with love.",
+      a6p:"We don't ask for miracles (we've seen your history), just a visit to bot lane.",
+      q_label:"FAQ",
+      q1q:"What if I'd rather farm my camps?",
+      q2q:"What if the bubble misses?",
+      q3q:"What if we lose lane?",
+      q4q:"What about the dragon?",
+      q5q:"What if I still don't come?",
+      q1a:"Farm away. You'll have very nice camps and 0 kills, as usual.",
+      q2a:"We say it was a test. Then we throw a second one.",
+      q3a:"It's lag. Always lag. Or the jungler, but we say it out loud: “jgl diff”, just to be clear.",
+      q4a:"We take it together. You smite. If you miss, we'll remind you until the end of time.",
+      q5a:"We'll type “jgl diff” in chat, with 40 “?” pings. It's not a threat, it's a tutorial. The report, though, is a threat.",
+      chat_label:"Lobby chat",
+      chat_team:"(Team)",
+      chat_welcome:"Welcome to Summoner's Rift.",
+      c1:": jgl?",
+      c2:": ping ping ping ping ping",
+      c3:": jgl diff before the game even started.",
+      c_all:"(All) Enemy: gg ez, thanks for your jungler. Where was he again? Oh right, nowhere.",
+      c_load:"The jungler is still loading… even their PC is afraid of bot lane.",
+      cok1:": ok, I'm going bot (for once).",
+      cok2:": finally.",
+      cok3:"Honor +1 for the jungler. First one this season.",
+      cno1:": I'm farming, gg ez.",
+      cno2:": ? ? ? ?",
+      cno3:": jgl diff, 0/6, uninstall.",
+      cno4:"You reported Jungler. Reason: jungle tourism, total absence, inting (light).",
+      j_name:"Jungler",
+      j_sub:"Seat reserved. There's a bush, you should feel right at home.",
+      j_status:"Still loading…",
+      j_sub_ok:"Finally on bot lane. Quiet applause.",
+      j_status_ok:"Ready (miracle)",
+      j_sub_no:"Farming a scuttle while bot lane loses without them. It happens, it's practically their specialty.",
+      j_status_no:"AFK in jungle",
+      f1:"Fan page, not affiliated with Riot Games. No jungler was harmed, only slightly offended. If you feel targeted, go bot: it solves the problem.",
+      f2:"Bulle Deau Zer sounds like “bulldozer” in French, hence the #BTP tag (BTP is French for construction).",
+      go_start:"Start",
+      hint:"Arrow keys ← → or swipe",
+      nav_prev:"Previous",
+      nav_next:"Next",
+      slide_of:"Slide {n} of {t}",
+      dots_label:"Slides",
+      deck_label:"Slideshow",
+      champs_t:"Champions we play",
+      tips_h:"Three truths that hurt",
+      end_h2:"So, are you going bot?",
+      w_label:"How it works",
+      w_h2:"Come gank us: when, where, how, why",
+      w1t:"When?",
+      w1p:"From level 3, when the bubble is ready (we ping you). Not “after my next camp”: you say that every game and show up at minute 14.",
+      w2t:"Where?",
+      w2p:"Bot. Bottom river, right bush. Yes, it's at the bottom of the minimap, the one you've ignored for 3 seasons.",
+      w3t:"How?",
+      w3p:"You see “come bot”, you walk down, you arrive. If you get lost, we ping the way, like in kindergarten.",
+      w4t:"Why?",
+      w4p:"One kill, one dragon, one report fewer. Otherwise we win lane without you and you'll pretend you helped. We're used to it.",
+      r1s:"Nami blocks, Neyrøwks hits, you finish. Even an Iron 4 jungler could do it. You, we hope.",
+      r2s:"It spawns in the bottom river. Check the minimap, it's not there for decoration.",
+      r3s:"More gold, more damage. For once, your presence is useful.",
+      r4s:"Two allies already there, three with you. It's the only math you'll manage in game.",
+      r5s:"Just show up. The ping is already made. We're already doing your job for you, that says it all.",
+      t_label:"Copy-paste into the chat",
+      t_h2:"A message for the rest of the team",
+      t_intro:"Copy, paste, Enter. If top complains, mute them. That's the game.",
+      tm1:"Top: jgl is going bot, play safe, you have no prio. Jgl comes after dragon (never).",
+      tm2:"Mid: yes, jgl knows you exist. They just decided to ignore you. Like your pings.",
+      tm3:"All: jgl diff before minute 15. We have the bubble, a plan and the dragon. If it fails, ff 15, no hard feelings.",
+      copy_msg:"Copy",
+      lanes:{
+        top:{title:"Top: the big island",stamp:"Defeat",rows:["1","No","Long. Very long."],text:"The Void Grubs are on that side, true. But for a gank it's a one-way trip: if the target has Flash, you walk home. Pack a sandwich and a GPS."},
+        mid:{title:"Mid: the crossroads",stamp:"Needs work",rows:["1","Halfway","Short"],text:"The trip is short, but the target can run in every direction, and mid loves asking “where are you ganking?”. A decent gank, with a bit more uncertainty."},
+        bot:{title:"Bot: the duo waiting for you",stamp:"Victory",rows:["2, one of them a bubble","Right next door","Bottom river, already warded"],text:"Two allies waiting for you, a bubble ready and the dragon twenty steps away. Even the enemy team finds it well organized."}
+      }
+    },
+    es:{
+      g_label:"Tutorial en imágenes",
+      g_h2:"Cómo gankear bot (jungler novato)",
+      g_intro:"4 pasos, flechas, cero excusas. Si después de esto sigues sin entenderlo, el problema no es la línea.",
+      g1t:"Empuja la oleada",
+      g1p:"Nami y Neyrøwks empujan los súbditos hasta su torre. Los enemigos quedan pegados a su torre y no pueden huir.",
+      g2t:"Ve por el río",
+      g2p:"Deja tus campamentos (sí, puedes) y ve al arbusto del río. El ward de Nami te cubre. No hace falta pensar.",
+      g3t:"Llega por detrás",
+      g3p:"Ellos miran la línea. Tú apareces a su espalda. Es el único momento de la partida en que sirves.",
+      g4t:"Burbuja, daño, kill",
+      g4p:"Nami burbujea (Q), Neyrøwks pega, tú rematas. Eso es un gank. No un turista que pasa haciendo un emote.",
+      g_legend:"Nami · Neyrøwks (Kai'Sa) · Tú (J) · Rojo = las víctimas",
+      g_outro:"¿No lo has entendido? Ping «?» y empezamos de nuevo. (Spoiler: ya estamos haciendo ping.)",
+      page_title:"Ven a gankear bot",
+      nav_label:"Navegación",
+      langs_label:"Idioma",
+      eyebrow:"Grieta del Invocador · Línea inferior",
+      h1:"Ven a gankear bot",
+      tagline:"¿Dónde está el jungler? ???",
+      lead:"Hola, jungler. Sí, tú, al que buscamos en el minimapa desde el minuto 1. Lee esto mientras cargas: probablemente sea lo único útil que hagas en la partida.",
+      tips_t:"Consejo de carga",
+      tip1:"Un jungler que gankea bot gana la partida. Un jungler que farmea mientras morimos gana un reporte y nuestro desprecio.",
+      tip2:"El dragón está abajo. Mira el minimapa: sí, esa cosa de la esquina que nunca has mirado en tu vida.",
+      tip3:"Nami bloquea, Neyrøwks pega, tú rematas. Nivel de dificultad: tutorial. Si fallas eso, desinstala.",
+      quick_btn:"Vale, voy a bot",
+      quick_no:"No, voy a farmear",
+      j_label:"Nuestro dúo",
+      j_h2:"Lo que jugamos",
+      copy_btn:"Copiar el Riot ID",
+      copied:"Copiado",
+      copy_fail:"No se pudo copiar",
+      k_label:"Kit de Nami",
+      k_h2:"Los hechizos de Nami",
+      sq_t:"La burbuja",
+      sq_p:"Inmoviliza al objetivo. Cuando acierta, es preciosa. Cuando falla, era una prueba.",
+      sw_t:"El chorro de agua",
+      sw_p:"Rebota: cura a los aliados y daña a los enemigos. Una cura gratis en cada visita, invita la casa.",
+      se_t:"El empujón",
+      se_p:"Los siguientes ataques del aliado elegido ralentizan y pegan más fuerte. Al ADC le encanta. Al enemigo, un poco menos.",
+      sr_t:"El maremoto",
+      sr_p:"Una ola gigante que lanza a los enemigos por los aires. Ideal para ganar una pelea de dragón. Trae paraguas.",
+      r_label:"Notas del parche · Línea inferior buffeada",
+      r_h2:"Cinco razones para pasar por abajo",
+      r1t:"Una burbuja, un kill",
+      r2t:"El dragón está aquí al lado",
+      r3t:"La misión del ADC adora los kills",
+      r4t:"Tu llegada hace un 3 contra 2",
+      r5t:"La visión ya está puesta",
+      s_label:"Simulador de gank",
+      s_h2:"¿Qué línea merece tu visita?",
+      tabs_label:"Elige una línea",
+      v_title0:"Elige una línea",
+      dt1:"Aliados en el sitio",
+      dt2:"Dragón cerca",
+      dt3:"Trayecto",
+      v_text0:"Haz clic en Top, Mid o Bot (o directamente en el mapa). El dúo da su opinión, con total objetividad.",
+      meter_lbl:"Nota del dúo (objetividad: 0 %)",
+      meter_none:"Sin nota todavía",
+      meter_score:"Nota del dúo: {n} de 10",
+      a_label:"El dúo de abajo",
+      a_h2:"Por qué jugar con nosotros",
+      a1t:"Comunicamos",
+      a2t:"La visión corre de nuestra cuenta",
+      a3t:"Cero reproches",
+      a4t:"Curas a discreción",
+      a5t:"Buen rollo",
+      a6t:"Sin complicaciones",
+      a1p:"Hacemos ping, escribimos, hablamos. Tú nunca respondes. Ya estamos acostumbrados.",
+      a2p:"El soporte pone los wards, porque ya hemos visto cómo es tu visión.",
+      a3p:"Si falla, es el lag. Si funciona, somos nosotros. Si no vienes, eres tú, y lo diremos en el chat.",
+      a4p:"Nami cura. Tiene experiencia: cura tu ego desde el principio de la partida.",
+      a5p:"Jugamos para ganar y para reírnos. Sobre todo de ti, pero con cariño.",
+      a6p:"No te pedimos milagros (hemos visto tu historial), solo una visita a la línea inferior.",
+      q_label:"FAQ",
+      q1q:"¿Y si prefiero farmear mis campamentos?",
+      q2q:"¿Y si la burbuja falla?",
+      q3q:"¿Y si perdemos la línea?",
+      q4q:"¿Y el dragón?",
+      q5q:"¿Y si sigo sin venir?",
+      q1a:"Farmea, farmea. Tendrás campamentos preciosos y 0 kills, como siempre.",
+      q2a:"Decimos que era una prueba. Y lanzamos una segunda.",
+      q3a:"Es el lag. Siempre el lag. O el jungler, pero lo decimos en voz alta: «jgl diff», para que quede claro.",
+      q4a:"Lo cogemos juntos. Tú haces el smite. Si fallas, te lo recordaremos hasta el fin de los tiempos.",
+      q5a:"Escribiremos «jgl diff» en el chat, con 40 pings de «?». No es una amenaza, es un tutorial. El reporte, en cambio, sí es una amenaza.",
+      chat_label:"Chat del lobby",
+      chat_team:"(Equipo)",
+      chat_welcome:"Bienvenido a la Grieta del Invocador.",
+      c1:": ¿jgl?",
+      c2:": ping ping ping ping ping",
+      c3:": jgl diff antes de empezar la partida.",
+      c_all:"(Todos) Enemigo: gg ez, gracias por vuestro jungler. ¿Dónde estaba? Ah, sí, en ninguna parte.",
+      c_load:"El jungler sigue cargando… hasta su PC le tiene miedo a la línea inferior.",
+      cok1:": vale, voy a bot (por una vez).",
+      cok2:": por fin.",
+      cok3:"Honor +1 para el jungler. El primero de la temporada.",
+      cno1:": voy a farmear, gg ez.",
+      cno2:": ? ? ? ?",
+      cno3:": jgl diff, 0/6, desinstala.",
+      cno4:"Has reportado a Jungler. Motivo: turismo por la jungla, ausencia total, inteo (leve).",
+      j_name:"Jungler",
+      j_sub:"Sitio reservado. Hay un arbusto, te sentirás como en casa.",
+      j_status:"Sigue cargando…",
+      j_sub_ok:"Por fin en la línea inferior. Aplauso discreto.",
+      j_status_ok:"Listo (milagro)",
+      j_sub_no:"Farmeando un scuttle mientras la línea inferior pierde sin ayuda. Pasa, es casi su especialidad.",
+      j_status_no:"AFK en la jungla",
+      f1:"Página de fans, sin relación con Riot Games. Ningún jungler resultó herido, solo un poco ofendido. Si te sientes aludido, ve a bot: lo soluciona.",
+      f2:"Bulle Deau Zer suena como «bulldozer» en francés, de ahí la etiqueta #BTP (BTP es la construcción en Francia).",
+      go_start:"Empezar",
+      hint:"Flechas ← → o desliza",
+      nav_prev:"Anterior",
+      nav_next:"Siguiente",
+      slide_of:"Diapositiva {n} de {t}",
+      dots_label:"Diapositivas",
+      deck_label:"Presentación",
+      champs_t:"Campeones que jugamos",
+      tips_h:"Tres verdades que duelen",
+      end_h2:"Entonces, ¿vienes a bot?",
+      w_label:"Cómo funciona",
+      w_h2:"Ven a gankearnos: cuándo, dónde, cómo, por qué",
+      w1t:"¿Cuándo?",
+      w1p:"Desde el nivel 3, cuando la burbuja esté lista (te hacemos ping). No «después de mi próximo campamento»: lo dices en cada partida y llegas en el minuto 14.",
+      w2t:"¿Dónde?",
+      w2p:"Bot. Río de abajo, arbusto de la derecha. Sí, está abajo del minimapa, el que ignoras desde hace 3 temporadas.",
+      w3t:"¿Cómo?",
+      w3p:"Ves «ven a bot», caminas hacia abajo, llegas. Si te pierdes, te marcamos el camino con ping, como en preescolar.",
+      w4t:"¿Por qué?",
+      w4p:"Un kill, un dragón y un reporte menos. Si no, ganamos la línea sin ti y tú fingirás que ayudaste. Ya estamos acostumbrados.",
+      r1s:"Nami bloquea, Neyrøwks pega, tú rematas. Hasta un jungler de Hierro 4 podría. Tú, esperamos.",
+      r2s:"Aparece en el río de abajo. Mira el minimapa, no está de decoración.",
+      r3s:"Más oro, más daño. Por una vez, tu presencia sirve para algo.",
+      r4s:"Dos aliados ya allí, tres contigo. Es la única matemática que sabrás hacer en partida.",
+      r5s:"Solo tienes que llegar. El ping ya está hecho. Ya te hacemos el trabajo, eso lo dice todo.",
+      t_label:"Para copiar y pegar en el chat",
+      t_h2:"Un mensaje para el resto del equipo",
+      t_intro:"Copia, pega, Enter. Si el top se queja, siléncialo. Es el juego.",
+      tm1:"Top: el jgl va a bot, juega seguro, no tienes prio. Pasará después del dragón (nunca).",
+      tm2:"Mid: sí, el jgl sabe que existes. Solo decidió ignorarte. Como a tus pings.",
+      tm3:"Todos: jgl diff antes del minuto 15. Tenemos la burbuja, un plan y el dragón. Si falla, ff 15, sin rencor.",
+      copy_msg:"Copiar",
+      lanes:{
+        top:{title:"Top: la gran isla",stamp:"Derrota",rows:["1","No","Largo. Muy largo."],text:"Las Larvas del Vacío están de ese lado, es verdad. Pero para un gank es un viaje de ida: si el objetivo tiene Flash, vuelves andando. Lleva un bocadillo y un GPS."},
+        mid:{title:"Mid: la encrucijada",stamp:"A mejorar",rows:["1","A medio camino","Corto"],text:"El trayecto es corto, pero el objetivo puede huir en todas direcciones, y al mid le encanta preguntar «¿dónde gankeas?». Un buen gank, con algo más de incertidumbre."},
+        bot:{title:"Bot: el dúo que te espera",stamp:"Victoria",rows:["2, uno de ellos una burbuja","Justo al lado","Río de abajo, ya con visión"],text:"Dos aliados esperándote, una burbuja lista y el dragón a veinte pasos. Hasta el equipo enemigo lo encuentra bien organizado."}
+      }
+    },
+    de:{
+      g_label:"Tutorial in Bildern",
+      g_h2:"Wie man Bot gankt (Anfänger-Jungler)",
+      g_intro:"4 Schritte, Pfeile, null Ausreden. Wenn du es danach noch nicht kapierst, liegt es nicht an der Lane.",
+      g1t:"Welle pushen",
+      g1p:"Nami und Neyrøwks pushen die Minions bis zu ihrem Turm. Die Gegner kleben unter ihrem Turm und können nicht fliehen.",
+      g2t:"Nimm den Fluss",
+      g2p:"Verlass deine Camps (ja, das geht) und geh zum Flussbusch. Namis Ward deckt dich. Nachdenken nicht nötig.",
+      g3t:"Komm von hinten",
+      g3p:"Sie schauen auf die Lane. Du tauchst in ihrem Rücken auf. Das ist der einzige Moment der Partie, in dem du nützlich bist.",
+      g4t:"Blase, Schaden, Kill",
+      g4p:"Nami blubbert (Q), Neyrøwks haut drauf, du machst den Kill. Das ist ein Gank. Kein Tourist, der mit Emote vorbeiläuft.",
+      g_legend:"Nami · Neyrøwks (Kai'Sa) · Du (J) · Rot = die Opfer",
+      g_outro:"Nicht kapiert? Ping „?“ und wir fangen von vorne an. (Spoiler: wir pingen schon.)",
+      page_title:"Komm gank Bot",
+      nav_label:"Navigation",
+      langs_label:"Sprache",
+      eyebrow:"Kluft der Beschwörer · Botlane",
+      h1:"Komm gank Bot",
+      tagline:"Wo ist der Jungler? ???",
+      lead:"Hallo Jungler. Ja, du, den wir seit Minute 1 auf der Minimap suchen. Lies das, während du lädst: Es ist wahrscheinlich das Einzige, was du in dieser Partie Nützliches tust.",
+      tips_t:"Ladetipp",
+      tip1:"Ein Jungler, der Bot gankt, gewinnt das Spiel. Ein Jungler, der farmt, während wir sterben, gewinnt einen Report und unsere Verachtung.",
+      tip2:"Der Drache ist auf der Bot-Seite. Schau auf die Minimap: ja, das Ding in der Ecke, das du noch nie in deinem Leben angesehen hast.",
+      tip3:"Nami blockt, Neyrøwks haut drauf, du machst den Kill. Schwierigkeit: Tutorial. Wenn du das verpasst, deinstalliere.",
+      quick_btn:"Ok, ich gehe Bot",
+      quick_no:"Nein, ich farme",
+      j_label:"Unser Duo",
+      j_h2:"Was wir spielen",
+      copy_btn:"Riot ID kopieren",
+      copied:"Kopiert",
+      copy_fail:"Kopieren nicht möglich",
+      k_label:"Namis Kit",
+      k_h2:"Namis Zauber",
+      sq_t:"Die Blase",
+      sq_p:"Hält das Ziel an Ort und Stelle. Trifft sie, ist es wunderschön. Verfehlt sie, war es ein Test.",
+      sw_t:"Der Wasserstrahl",
+      sw_p:"Er springt weiter: heilt Verbündete, verletzt Gegner. Bei jedem Besuch eine Heilung gratis, aufs Haus.",
+      se_t:"Der Schub",
+      se_p:"Die nächsten Angriffe des gewählten Verbündeten verlangsamen und treffen härter. Der ADC liebt es. Der Gegner etwas weniger.",
+      sr_t:"Die Flutwelle",
+      sr_p:"Eine riesige Welle, die Gegner in die Luft schleudert. Ideal, um einen Drachenkampf zu gewinnen. Regenschirm mitbringen.",
+      r_label:"Patchnotes · Botlane gebufft",
+      r_h2:"Fünf Gründe, nach unten zu gehen",
+      r1t:"Eine Blase, ein Kill",
+      r2t:"Der Drache ist gleich nebenan",
+      r3t:"Die ADC-Quest liebt Kills",
+      r4t:"Dein Auftauchen macht es 3 gegen 2",
+      r5t:"Die Sicht steht schon",
+      s_label:"Gank-Simulator",
+      s_h2:"Welche Lane verdient deinen Besuch?",
+      tabs_label:"Lane wählen",
+      v_title0:"Wähle eine Lane",
+      dt1:"Verbündete vor Ort",
+      dt2:"Drache in der Nähe",
+      dt3:"Weg",
+      v_text0:"Klick auf Top, Mid oder Bot (oder direkt auf die Karte). Das Duo gibt seine Meinung ab, völlig objektiv.",
+      meter_lbl:"Note des Duos (Objektivität: 0 %)",
+      meter_none:"Noch keine Note",
+      meter_score:"Note des Duos: {n} von 10",
+      a_label:"Das Bot-Duo",
+      a_h2:"Warum mit uns spielen",
+      a1t:"Wir kommunizieren",
+      a2t:"Die Sicht geht auf uns",
+      a3t:"Null Vorwürfe",
+      a4t:"Heilung ohne Ende",
+      a5t:"Gute Laune",
+      a6t:"Kein Stress",
+      a1p:"Wir pingen, wir schreiben, wir reden. Du antwortest nie. Wir sind das gewohnt.",
+      a2p:"Der Support stellt die Wards, denn wir haben schon gesehen, wie deine Sicht aussieht.",
+      a3p:"Scheitert es, war es der Lag. Klappt es, waren wir es. Kommst du nicht, bist du es, und wir sagen es im Chat.",
+      a4p:"Nami heilt. Sie hat Erfahrung: Sie heilt dein Ego seit Beginn der Partie.",
+      a5p:"Wir spielen, um zu gewinnen und zu lachen. Hauptsächlich über dich, aber mit Liebe.",
+      a6p:"Wir erwarten keine Wunder (wir haben deine Historie gesehen), nur einen Besuch auf der Botlane.",
+      q_label:"FAQ",
+      q1q:"Was, wenn ich lieber meine Camps farme?",
+      q2q:"Was, wenn die Blase danebengeht?",
+      q3q:"Was, wenn wir die Lane verlieren?",
+      q4q:"Und der Drache?",
+      q5q:"Und wenn ich immer noch nicht komme?",
+      q1a:"Farm weiter. Du bekommst sehr schöne Camps und 0 Kills, wie immer.",
+      q2a:"Wir sagen, es war ein Test. Dann werfen wir eine zweite.",
+      q3a:"Das war der Lag. Immer der Lag. Oder der Jungler, aber wir sagen es laut: „jgl diff“, nur damit es klar ist.",
+      q4a:"Den holen wir zusammen. Du machst den Smite. Verfehlst du ihn, erinnern wir dich bis ans Ende der Zeit daran.",
+      q5a:"Dann schreiben wir „jgl diff“ in den Chat, mit 40 „?“-Pings. Das ist keine Drohung, das ist ein Tutorial. Der Report dagegen ist eine Drohung.",
+      chat_label:"Lobby-Chat",
+      chat_team:"(Team)",
+      chat_welcome:"Willkommen auf der Kluft der Beschwörer.",
+      c1:": jgl?",
+      c2:": ping ping ping ping ping",
+      c3:": jgl diff, bevor das Spiel überhaupt anfing.",
+      c_all:"(Alle) Gegner: gg ez, danke für euren Jungler. Wo war der nochmal? Ach ja, nirgends.",
+      c_load:"Der Jungler lädt noch… sogar sein PC hat Angst vor der Botlane.",
+      cok1:": ok, ich gehe Bot (ausnahmsweise).",
+      cok2:": endlich.",
+      cok3:"Ehre +1 für den Jungler. Die erste dieser Saison.",
+      cno1:": ich farme, gg ez.",
+      cno2:": ? ? ? ?",
+      cno3:": jgl diff, 0/6, deinstallieren.",
+      cno4:"Du hast Jungler gemeldet. Grund: Dschungeltourismus, totale Abwesenheit, Inten (leicht).",
+      j_name:"Jungler",
+      j_sub:"Platz reserviert. Da ist ein Busch, du fühlst dich wie zu Hause.",
+      j_status:"Lädt noch…",
+      j_sub_ok:"Endlich auf der Botlane. Dezenter Applaus.",
+      j_status_ok:"Bereit (Wunder)",
+      j_sub_no:"Farmt einen Scuttle, während die Botlane ohne Hilfe verliert. Kommt vor, ist fast die Spezialität.",
+      j_status_no:"AFK im Dschungel",
+      f1:"Fanseite, nicht mit Riot Games verbunden. Kein Jungler wurde verletzt, nur ein bisschen gekränkt. Wenn du dich angesprochen fühlst, geh Bot: Das löst das Problem.",
+      f2:"Bulle Deau Zer klingt auf Französisch wie „Bulldozer“, daher das Tag #BTP (BTP ist französisch für Bauwesen).",
+      go_start:"Starten",
+      hint:"Pfeiltasten ← → oder wischen",
+      nav_prev:"Zurück",
+      nav_next:"Weiter",
+      slide_of:"Folie {n} von {t}",
+      dots_label:"Folien",
+      deck_label:"Präsentation",
+      champs_t:"Champions, die wir spielen",
+      tips_h:"Drei Wahrheiten, die wehtun",
+      end_h2:"Also, gehst du Bot?",
+      w_label:"So funktioniert's",
+      w_h2:"Komm uns ganken: wann, wo, wie, warum",
+      w1t:"Wann?",
+      w1p:"Ab Level 3, wenn die Blase bereit ist (wir pingen dich). Nicht „nach meinem nächsten Camp“: das sagst du jede Partie und kommst in Minute 14 an.",
+      w2t:"Wo?",
+      w2p:"Bot. Unterer Fluss, rechter Busch. Ja, das ist unten auf der Minimap, die du seit 3 Saisons ignorierst.",
+      w3t:"Wie?",
+      w3p:"Du siehst „Komm Bot“, gehst nach unten, kommst an. Wenn du dich verläufst, pingen wir dir den Weg, wie im Kindergarten.",
+      w4t:"Warum?",
+      w4p:"Ein Kill, ein Drache, ein Report weniger. Sonst gewinnen wir die Lane ohne dich und du tust so, als hättest du geholfen. Wir sind das gewohnt.",
+      r1s:"Nami blockt, Neyrøwks haut drauf, du machst den Kill. Sogar ein Eisen-4-Jungler könnte das. Bei dir hoffen wir.",
+      r2s:"Er erscheint im unteren Fluss. Schau auf die Minimap, sie ist nicht zur Dekoration da.",
+      r3s:"Mehr Gold, mehr Schaden. Ausnahmsweise ist deine Anwesenheit nützlich.",
+      r4s:"Zwei Verbündete schon da, mit dir drei. Das ist die einzige Mathematik, die du im Spiel hinbekommst.",
+      r5s:"Du musst nur ankommen. Der Ping ist schon gemacht. Wir machen sogar deine Arbeit, das sagt alles.",
+      t_label:"Zum Kopieren in den Chat",
+      t_h2:"Eine Nachricht an den Rest des Teams",
+      t_intro:"Kopieren, einfügen, Enter. Wenn Top meckert, stumm schalten. So ist das Spiel.",
+      tm1:"Top: Jgl geht Bot, spiel safe, du hast keine Prio. Jgl kommt nach dem Drachen (nie).",
+      tm2:"Mid: ja, Jgl weiß, dass es dich gibt. Jgl hat nur beschlossen, dich zu ignorieren. Wie deine Pings.",
+      tm3:"Alle: jgl diff vor Minute 15. Wir haben die Blase, einen Plan und den Drachen. Klappt's nicht, ff 15, ohne Groll.",
+      copy_msg:"Kopieren",
+      lanes:{
+        top:{title:"Top: die große Insel",stamp:"Niederlage",rows:["1","Nein","Lang. Sehr lang."],text:"Die Void Grubs sind auf dieser Seite, stimmt. Aber für einen Gank ist es eine Einbahnstraße: Hat das Ziel Flash, gehst du zu Fuß zurück. Nimm ein Brot und ein Navi mit."},
+        mid:{title:"Mid: die Kreuzung",stamp:"Ausbaufähig",rows:["1","Auf halbem Weg","Kurz"],text:"Der Weg ist kurz, aber das Ziel kann in alle Richtungen fliehen, und Mid fragt gern „Wo gankst du da?“. Ein ordentlicher Gank, mit etwas mehr Unsicherheit."},
+        bot:{title:"Bot: das Duo, das auf dich wartet",stamp:"Sieg",rows:["2, davon eine Blase","Gleich nebenan","Unterer Fluss, schon mit Sicht"],text:"Zwei Verbündete, die auf dich warten, eine bereite Blase und der Drache zwanzig Schritte entfernt. Selbst das gegnerische Team findet das gut organisiert."}
+      }
+    },
+    pt:{
+      g_label:"Tutorial em imagens",
+      g_h2:"Como gankar bot (jungler iniciante)",
+      g_intro:"4 passos, setas, zero desculpas. Se depois disto ainda não percebeste, o problema não é a lane.",
+      g1t:"Empurra a wave",
+      g1p:"A Nami e o Neyrøwks empurram os minions até à torre deles. Os inimigos ficam colados à torre e não conseguem fugir.",
+      g2t:"Vai pelo rio",
+      g2p:"Larga os teus camps (sim, podes) e vai ao arbusto do rio. O ward da Nami cobre-te. Não é preciso pensar.",
+      g3t:"Chega por trás",
+      g3p:"Eles olham para a lane. Tu apareces nas costas deles. É o único momento da partida em que és útil.",
+      g4t:"Bolha, dano, kill",
+      g4p:"A Nami faz bolha (Q), o Neyrøwks bate, tu acabas. Isso é um gank. Não um turista a passar a fazer um emote.",
+      g_legend:"Nami · Neyrøwks (Kai'Sa) · Tu (J) · Vermelho = as vítimas",
+      g_outro:"Não percebeste? Ping «?» e recomeçamos. (Spoiler: já estamos a pingar.)",
+      page_title:"Vem gankar bot",
+      nav_label:"Navegação",
+      langs_label:"Idioma",
+      eyebrow:"Summoner's Rift · Bot lane",
+      h1:"Vem gankar bot",
+      tagline:"Onde está o jungler? ???",
+      lead:"Olá, jungler. Sim, tu, aquele que procuramos no minimapa desde o minuto 1. Lê isto enquanto carregas: é provavelmente a única coisa útil que vais fazer nesta partida.",
+      tips_t:"Dica de carregamento",
+      tip1:"Um jungler que ganka bot ganha a partida. Um jungler que farma enquanto morremos ganha um report e o nosso desprezo.",
+      tip2:"O dragão está do lado bot. Olha para o minimapa: sim, aquilo no canto que nunca olhaste na vida.",
+      tip3:"A Nami bloqueia, o Neyrøwks bate, tu acabas. Nível de dificuldade: tutorial. Se falhares isso, desinstala.",
+      quick_btn:"Ok, vou para bot",
+      quick_no:"Não, vou farmar",
+      j_label:"A nossa dupla",
+      j_h2:"O que jogamos",
+      copy_btn:"Copiar o Riot ID",
+      copied:"Copiado",
+      copy_fail:"Não foi possível copiar",
+      k_label:"Kit da Nami",
+      k_h2:"Os feitiços da Nami",
+      sq_t:"A bolha",
+      sq_p:"Prende o alvo no sítio. Quando acerta, é lindo. Quando falha, era um teste.",
+      sw_t:"O jato de água",
+      sw_p:"Ressalta: cura aliados e fere inimigos. Uma cura grátis em cada visita, oferta da casa.",
+      se_t:"O reforço",
+      se_p:"Os próximos ataques do aliado escolhido abrandam e batem mais forte. O ADC adora. O inimigo, um bocadinho menos.",
+      sr_t:"A onda gigante",
+      sr_p:"Uma onda enorme que atira os inimigos pelos ares. Ideal para ganhar uma luta de dragão. Traz um guarda-chuva.",
+      r_label:"Notas do patch · Bot lane melhorada",
+      r_h2:"Cinco razões para passar por baixo",
+      r1t:"Uma bolha, um kill",
+      r2t:"O dragão está mesmo ao lado",
+      r3t:"A missão do ADC adora kills",
+      r4t:"A tua chegada faz um 3 contra 2",
+      r5t:"A visão já está colocada",
+      s_label:"Simulador de gank",
+      s_h2:"Que lane merece a tua visita?",
+      tabs_label:"Escolhe uma lane",
+      v_title0:"Escolhe uma lane",
+      dt1:"Aliados no local",
+      dt2:"Dragão perto",
+      dt3:"Percurso",
+      v_text0:"Clica em Top, Mid ou Bot (ou diretamente no mapa). A dupla dá a sua opinião, com total objetividade.",
+      meter_lbl:"Nota da dupla (objetividade: 0 %)",
+      meter_none:"Ainda sem nota",
+      meter_score:"Nota da dupla: {n} em 10",
+      a_label:"A dupla de baixo",
+      a_h2:"Porquê jogar connosco",
+      a1t:"Comunicamos",
+      a2t:"A visão é connosco",
+      a3t:"Zero recriminações",
+      a4t:"Cura à discrição",
+      a5t:"Bom ambiente",
+      a6t:"Sem dores de cabeça",
+      a1p:"Fazemos ping, escrevemos, falamos. Tu nunca respondes. Já estamos habituados.",
+      a2p:"O suporte coloca os wards, porque já vimos como é a tua visão.",
+      a3p:"Se falha, é o lag. Se funciona, somos nós. Se não vieres, és tu, e dizemo-lo no chat.",
+      a4p:"A Nami cura. Tem experiência: cura o teu ego desde o início da partida.",
+      a5p:"Jogamos para ganhar e para rir. Principalmente de ti, mas com carinho.",
+      a6p:"Não pedimos milagres (já vimos o teu histórico), só uma visita à bot lane.",
+      q_label:"FAQ",
+      q1q:"E se eu preferir farmar os meus acampamentos?",
+      q2q:"E se a bolha falhar?",
+      q3q:"E se perdermos a lane?",
+      q4q:"E o dragão?",
+      q5q:"E se eu continuar sem vir?",
+      q1a:"Farma, farma. Vais ter campos lindíssimos e 0 kills, como sempre.",
+      q2a:"Dizemos que era um teste. Depois lançamos uma segunda.",
+      q3a:"É o lag. Sempre o lag. Ou o jungler, mas dizemo-lo em voz alta: «jgl diff», para ficar claro.",
+      q4a:"Fazemos juntos. Tu fazes o smite. Se falhares, lembramos-te até ao fim dos tempos.",
+      q5a:"Escrevemos «jgl diff» no chat, com 40 pings de «?». Não é uma ameaça, é um tutorial. O report, esse sim, é uma ameaça.",
+      chat_label:"Chat do lobby",
+      chat_team:"(Equipa)",
+      chat_welcome:"Bem-vindo ao Summoner's Rift.",
+      c1:": jgl?",
+      c2:": ping ping ping ping ping",
+      c3:": jgl diff antes de a partida começar.",
+      c_all:"(Todos) Inimigo: gg ez, obrigado pelo vosso jungler. Onde estava ele? Ah, em lado nenhum.",
+      c_load:"O jungler ainda está a carregar… até o PC dele tem medo da bot lane.",
+      cok1:": ok, vou para bot (por uma vez).",
+      cok2:": finalmente.",
+      cok3:"Honra +1 para o jungler. A primeira desta temporada.",
+      cno1:": vou farmar, gg ez.",
+      cno2:": ? ? ? ?",
+      cno3:": jgl diff, 0/6, desinstala.",
+      cno4:"Denunciaste o Jungler. Motivo: turismo na selva, ausência total, inting (ligeiro).",
+      j_name:"Jungler",
+      j_sub:"Lugar reservado. Há um arbusto, vais sentir-te em casa.",
+      j_status:"Ainda a carregar…",
+      j_sub_ok:"Finalmente na bot lane. Aplauso discreto.",
+      j_status_ok:"Pronto (milagre)",
+      j_sub_no:"A farmar um scuttle enquanto a bot lane perde sem ajuda. Acontece, é quase a especialidade.",
+      j_status_no:"AFK na selva",
+      f1:"Página de fãs, sem ligação à Riot Games. Nenhum jungler foi ferido, só um bocadinho ofendido. Se te sentes visado, vai para bot: resolve o problema.",
+      f2:"Bulle Deau Zer soa a «bulldozer» em francês, daí a tag #BTP (BTP é a construção civil em França).",
+      go_start:"Começar",
+      hint:"Setas ← → ou desliza",
+      nav_prev:"Anterior",
+      nav_next:"Seguinte",
+      slide_of:"Diapositivo {n} de {t}",
+      dots_label:"Diapositivos",
+      deck_label:"Apresentação",
+      champs_t:"Campeões que jogamos",
+      tips_h:"Três verdades que doem",
+      end_h2:"Então, vens para bot?",
+      w_label:"Como funciona",
+      w_h2:"Vem gankar-nos: quando, onde, como, porquê",
+      w1t:"Quando?",
+      w1p:"A partir do nível 3, quando a bolha estiver pronta (fazemos-te ping). Não «depois do meu próximo camp»: dizes isso todas as partidas e chegas ao minuto 14.",
+      w2t:"Onde?",
+      w2p:"Bot. Rio de baixo, arbusto da direita. Sim, é em baixo no minimapa, o que ignoras há 3 temporadas.",
+      w3t:"Como?",
+      w3p:"Vês «vem bot», andas para baixo, chegas. Se te perderes, mostramos o caminho com pings, como no infantário.",
+      w4t:"Porquê?",
+      w4p:"Um kill, um dragão e um report a menos. Senão ganhamos a lane sem ti e vais fingir que ajudaste. Já estamos habituados.",
+      r1s:"A Nami bloqueia, o Neyrøwks bate, tu acabas. Até um jungler Ferro 4 conseguia. Tu, esperamos.",
+      r2s:"Aparece no rio de baixo. Olha para o minimapa, não está lá para decoração.",
+      r3s:"Mais ouro, mais dano. Por uma vez, a tua presença serve para alguma coisa.",
+      r4s:"Dois aliados já lá, três contigo. É a única matemática que vais conseguir fazer no jogo.",
+      r5s:"Só tens de chegar. O ping já está feito. Já fazemos o teu trabalho por ti, diz tudo.",
+      t_label:"Para copiar e colar no chat",
+      t_h2:"Uma mensagem para o resto da equipa",
+      t_intro:"Copia, cola, Enter. Se o top refilar, põe-no em mute. É o jogo.",
+      tm1:"Top: o jgl vai para bot, joga seguro, não tens prio. Passa depois do dragão (nunca).",
+      tm2:"Mid: sim, o jgl sabe que existes. Só decidiu ignorar-te. Como aos teus pings.",
+      tm3:"Todos: jgl diff antes do minuto 15. Temos a bolha, um plano e o dragão. Se falhar, ff 15, sem rancor.",
+      copy_msg:"Copiar",
+      lanes:{
+        top:{title:"Top: a grande ilha",stamp:"Derrota",rows:["1","Não","Longo. Muito longo."],text:"As Void Grubs estão desse lado, é verdade. Mas para um gank é uma viagem só de ida: se o alvo tiver Flash, voltas a pé. Leva uma sandes e um GPS."},
+        mid:{title:"Mid: o cruzamento",stamp:"A melhorar",rows:["1","A meio caminho","Curto"],text:"O percurso é curto, mas o alvo pode fugir em todas as direções, e o mid adora perguntar «onde é que estás a gankar?». Um bom gank, com um pouco mais de incerteza."},
+        bot:{title:"Bot: a dupla que te espera",stamp:"Vitória",rows:["2, um deles uma bolha","Mesmo ao lado","Rio de baixo, já com visão"],text:"Dois aliados à tua espera, uma bolha pronta e o dragão a vinte passos. Até a equipa inimiga acha que está bem organizado."}
+      }
+    }
+  };
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var state = {lang:'fr', i:0, lane:null, choice:null};
+  var META = {top:{score:3,cls:'lose'}, mid:{score:5,cls:'meh'}, bot:{score:9,cls:'win'}};
+  function t(k){ var v = T[state.lang][k]; return v !== undefined ? v : T.fr[k]; }
+  function qsa(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  function $(id){ return document.getElementById(id); }
+
+  /* ---------- Effets : bulles (accepter) et « ? » rouges (refuser) ---------- */
+  var layer = $('pops');
+  function burst(el, n){
+    if(reduce) return;
+    var r = el.getBoundingClientRect(), x = r.left + r.width/2, y = r.top + r.height/2;
+    for(var i=0;i<n;i++){
+      var s = document.createElement('span'), size = 10 + Math.random()*28;
+      s.className = 'pop'; s.style.left = x+'px'; s.style.top = y+'px'; s.style.width = size+'px'; s.style.height = size+'px';
+      layer.appendChild(s);
+      var dx = (Math.random()-.5)*340, dy = -(90+Math.random()*340);
+      var a = s.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:.95},{transform:'translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px)) scale(1)',opacity:0}],{duration:900+Math.random()*1000,easing:'cubic-bezier(.2,.7,.3,1)'});
+      a.onfinish = (function(e){ return function(){ e.remove(); }; })(s);
+    }
+  }
+  function questions(el, n){
+    if(reduce) return;
+    var r = el.getBoundingClientRect(), x = r.left + r.width/2, y = r.top + r.height/2;
+    for(var i=0;i<n;i++){
+      var s = document.createElement('span');
+      s.className = 'qpop'; s.textContent = '?'; s.style.left = x+'px'; s.style.top = y+'px';
+      layer.appendChild(s);
+      var dx = (Math.random()-.5)*300, dy = -(80+Math.random()*260), rot = (Math.random()-.5)*60;
+      var a = s.animate([{transform:'translate(-50%,-50%) scale(.5) rotate(0deg)',opacity:1},{transform:'translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px)) scale(1.4) rotate('+rot+'deg)',opacity:0}],{duration:800+Math.random()*700,easing:'cubic-bezier(.2,.7,.3,1)'});
+      a.onfinish = (function(e){ return function(){ e.remove(); }; })(s);
+    }
+  }
+
+  /* ---------- Diaporama ---------- */
+  var slides = qsa('.slide'), N = slides.length;
+  var track = $('track'), dotsBox = $('dots'), prev = $('prev'), next = $('next'), count = $('count');
+  for(var d=0; d<N; d++){
+    var db = document.createElement('button'); db.type = 'button'; db.className = 'dot';
+    db.appendChild(document.createElement('i'));
+    (function(idx){ db.addEventListener('click', function(){ go(idx); }); })(d);
+    dotsBox.appendChild(db);
+  }
+  function slideLabel(n){ return t('slide_of').replace('{n}', n).replace('{t}', N); }
+  function renderDeck(){
+    track.style.setProperty('--i', state.i);
+    slides.forEach(function(s, k){
+      var on = k === state.i;
+      s.inert = !on;
+      s.setAttribute('aria-hidden', on ? 'false' : 'true');
+      s.setAttribute('aria-label', slideLabel(k+1));
+    });
+    qsa('.dot').forEach(function(b, k){
+      b.setAttribute('aria-label', slideLabel(k+1));
+      if(k === state.i) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current');
+    });
+    prev.disabled = state.i === 0; next.disabled = state.i === N-1;
+    count.textContent = (state.i+1) + ' / ' + N;
+  }
+  function go(i){
+    i = Math.max(0, Math.min(N-1, i));
+    if(i === state.i) return;
+    state.i = i; slides[i].scrollTop = 0; renderDeck();
+    try{ history.replaceState(null, '', '#' + (i+1)); }catch(e){}
+  }
+  prev.addEventListener('click', function(){ go(state.i - 1); });
+  next.addEventListener('click', function(){ go(state.i + 1); });
+  $('go-start').addEventListener('click', function(){ go(1); });
+  document.addEventListener('keydown', function(e){
+    if(e.altKey || e.ctrlKey || e.metaKey) return;
+    var tag = (e.target && e.target.tagName) || '';
+    if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if(e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); go(state.i + 1); }
+    else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); go(state.i - 1); }
+    else if(e.key === 'Home'){ e.preventDefault(); go(0); }
+    else if(e.key === 'End'){ e.preventDefault(); go(N-1); }
+  });
+  var sx = 0, sy = 0;
+  $('deck').addEventListener('touchstart', function(e){ var p = e.changedTouches[0]; sx = p.clientX; sy = p.clientY; }, {passive:true});
+  $('deck').addEventListener('touchend', function(e){
+    var p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy;
+    if(Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(state.i + (dx < 0 ? 1 : -1));
+  }, {passive:true});
+
+  /* ---------- Simulateur ---------- */
+  var laneBtns = qsa('.lane-btn'), meter = $('meter').children;
+  function renderVerdict(){
+    var st = $('stamp'), dl = $('v-rows'), rows, text, title, score = 0;
+    dl.textContent = '';
+    if(state.lane){
+      var d = t('lanes')[state.lane];
+      title = d.title; rows = d.rows; text = d.text;
+      st.textContent = d.stamp; st.className = 'banner ' + META[state.lane].cls;
+      score = META[state.lane].score;
+    }else{
+      title = t('v_title0'); rows = ['–','–','–']; text = t('v_text0');
+      st.textContent = ''; st.className = 'banner';
+    }
+    $('v-title').textContent = title;
+    ['dt1','dt2','dt3'].forEach(function(k, i){
+      var dt = document.createElement('dt'); dt.textContent = t(k);
+      var dd = document.createElement('dd'); dd.textContent = rows[i];
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+    $('v-text').textContent = text;
+    for(var i=0;i<meter.length;i++) meter[i].className = i < score ? 'on' : '';
+    $('meter').setAttribute('aria-label', state.lane ? t('meter_score').replace('{n}', score) : t('meter_none'));
+    laneBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-lane') === state.lane ? 'true' : 'false'); });
+  }
+  laneBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      state.lane = b.getAttribute('data-lane'); renderVerdict();
+      if(state.lane === 'bot') burst(b, 30);
+    });
+  });
+
+  /* ---------- Chat : il réagit au choix du jungler ---------- */
+  function renderChat(){
+    var box = $('chat'); box.textContent = '';
+    var lines = [
+      ['sys','chat_welcome'],
+      ['team','Bulle Deau Zer','c1'],
+      ['team','Bulle Deau Zer','c2'],
+      ['team','Neyrøwks','c3'],
+      ['all','c_all']
+    ];
+    if(state.choice === 'ok') lines.push(['team','Jungler','cok1','peepoClap'], ['team','Neyrøwks','cok2','peepoHappy'], ['sys','cok3']);
+    else if(state.choice === 'no') lines.push(['team','Jungler','cno1','Pepega'], ['team','Bulle Deau Zer','cno2','peepoSad'], ['team','Neyrøwks','cno3','KEKW'], ['sys','cno4']);
+    else lines.push(['sys','c_load','monkaS']);
+    lines.forEach(function(l){
+      var p = document.createElement('p'), emote = null;
+      if(l[0] === 'team'){
+        var tag = document.createElement('span'); tag.className = 'team'; tag.textContent = t('chat_team') + ' ';
+        var who = document.createElement('b'); who.textContent = l[1];
+        p.appendChild(tag); p.appendChild(who); p.appendChild(document.createTextNode(t(l[2]))); emote = l[3];
+      }else{
+        p.className = l[0]; p.textContent = t(l[1]); emote = l[2];
+      }
+      var src = emote && document.querySelector('#emote-bank [data-emote="' + emote + '"]');
+      if(src){ var im = src.cloneNode(false); im.className = 'emote'; im.removeAttribute('data-emote'); p.appendChild(im); }
+      box.appendChild(p);
+    });
+  }
+  function renderSlot(){
+    var c = state.choice, k = c === 'ok' ? '_ok' : c === 'no' ? '_no' : '';
+    $('slot-j').className = 'slot frame' + (c === null ? ' ghost' : '') + (c === 'no' ? ' nope' : '');
+    $('j-sub').textContent = t('j_sub' + k);
+    var st = $('j-status');
+    st.textContent = t('j_status' + k);
+    st.className = 'status' + (c === null ? ' wait' : '') + (c === 'no' ? ' bad' : '');
+    $('btn-ok').setAttribute('aria-pressed', c === 'ok' ? 'true' : 'false');
+    $('btn-no').setAttribute('aria-pressed', c === 'no' ? 'true' : 'false');
+  }
+  $('btn-ok').addEventListener('click', function(){ state.choice = 'ok'; render(); burst(this, 40); });
+  $('btn-no').addEventListener('click', function(){ state.choice = 'no'; render(); questions(this, 14); });
+
+  /* ---------- Rendu ---------- */
+  function render(){
+    document.documentElement.lang = state.lang;
+    document.title = t('page_title');
+    qsa('[data-i]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i')); });
+    qsa('[data-ia]').forEach(function(el){ el.setAttribute('aria-label', t(el.getAttribute('data-ia'))); });
+    qsa('[data-team-key]').forEach(function(el){ el.setAttribute('data-team', t(el.getAttribute('data-team-key')).replace(/[()]/g, '')); });
+    qsa('.lang').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-lang') === state.lang ? 'true' : 'false'); });
+    renderDeck(); renderVerdict(); renderChat(); renderSlot();
+  }
+  function setLang(l){
+    if(!T[l]) return;
+    state.lang = l;
+    try{ localStorage.setItem('gankbot-lang', l); }catch(e){}
+    render();
+  }
+  function detect(){
+    try{ var s = localStorage.getItem('gankbot-lang'); if(s && T[s]) return s; }catch(e){}
+    var n = ((navigator.languages && navigator.languages[0]) || navigator.language || 'fr').slice(0,2).toLowerCase();
+    return T[n] ? n : 'fr';
+  }
+  qsa('.lang').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang')); }); });
+
+  /* ---------- Copier (Riot ID ou message d'équipe) ---------- */
+  qsa('.copy').forEach(function(b){
+    b.addEventListener('click', function(){
+      var txt = b.getAttribute('data-copy') || t(b.getAttribute('data-copyk'));
+      var key = b.getAttribute('data-i');
+      var done = function(k){ b.textContent = t(k); setTimeout(function(){ b.textContent = t(key); }, 1700); };
+      try{ navigator.clipboard.writeText(txt).then(function(){ done('copied'); }, function(){ done('copy_fail'); }); }
+      catch(e){ done('copy_fail'); }
+    });
+  });
+
+  state.lang = detect();
+  try{ var h = parseInt((location.hash || '').slice(1), 10); if(h >= 1 && h <= N) state.i = h - 1; }catch(e){}
+  render();
+})();
+</script>
+</body>
+</html>
